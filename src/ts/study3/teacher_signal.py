@@ -45,6 +45,7 @@ def compute_teacher_soft_logits_and_probs(
     `z_logits` is returned prior to division by `tau` because `ReasoningDistillationLoss`
     applies the temperature scaling once.
     """
+    #합의 비중을 행동 확률로 변환 | z_logits, probs  [논문] PDF 69쪽(본문 51쪽) | V.1·2 | 49~58행 |
     w_arr = np.asarray(w_final, dtype=np.float64)[..., None]  # (..., 1)
     grid = ACTION_WEIGHTS[None, :] if w_arr.ndim == 2 else ACTION_WEIGHTS
     denom = 2.0 * (sigma_w ** 2)  # 2 * 0.25^2 = 0.125
@@ -81,6 +82,7 @@ class FinBERTReasoningEncoder:
             self._model = AutoModel.from_pretrained(self.model_name).to(self.device)
             self._model.eval()
 
+    #합의문 임베딩 추출 | hidden, out  [논문] PDF 70쪽(본문 52쪽) | V.3 | 87~107행 |
     @torch.no_grad()
     def encode_texts(self, texts: Sequence[str], batch_size: int = 32) -> np.ndarray:
         n = len(texts)
@@ -125,6 +127,7 @@ def build_aligned_distillation_dataset(
     bar_e = finbert_encoder.encode_texts(consensus_texts_per_bar)
 
     lob_list: List[np.ndarray] = []
+    #교사 신호와 학습 표본 결합 | z_list, r_list  [논문] PDF 78쪽(본문 60쪽) | 교사 정렬 | 131~157행 |
     z_list: List[np.ndarray] = []
     p_list: List[np.ndarray] = []
     e_list: List[np.ndarray] = []

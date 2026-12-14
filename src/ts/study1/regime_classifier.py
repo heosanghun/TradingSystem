@@ -42,6 +42,7 @@ class XGBoostRegimeClassifier:
         self.model: Optional[xgb.XGBClassifier] = None
         self._constant_fallback_class: Optional[int] = None
 
+    #분류기 적합 및 확률 출력 | fit, predict_proba  [논문] PDF 49쪽(본문 31쪽) | III.14·15 | 46~98행 |
     def fit(self, states_x: np.ndarray, labels_y: np.ndarray) -> "XGBoostRegimeClassifier":
         mask = labels_y >= 0
         X = np.asarray(states_x[mask], dtype=np.float32)
@@ -96,6 +97,7 @@ class XGBoostRegimeClassifier:
             return probs
         return np.asarray(self.model.predict_proba(X), dtype=np.float32)
 
+    #신뢰도와 연속 확인 조건 | pending_cnt, req  [논문] PDF 49쪽(본문 31쪽) | 국면 전환 | 102~137행 |
     @staticmethod
     def apply_hysteresis_gate(
         probs_n3: np.ndarray,

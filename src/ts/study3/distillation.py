@@ -57,18 +57,22 @@ class ReasoningDistillationLoss(nn.Module):
         ppo_critic_loss: torch.Tensor,
         policy_entropy: torch.Tensor,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        # 1. Eq. (V.7): Task Loss (PPO clip + c_v * value_mse - c_e * entropy)
+        # 1. Eq. (V.6): Task Loss (PPO clip + c_v * value_mse - c_e * entropy)
+        #과제 손실 계산 | loss_task  [논문] PDF 74쪽(본문 56쪽) | V.6 | 62행 |
         loss_task = ppo_actor_loss + self.c_v * ppo_critic_loss - self.c_e * policy_entropy
 
-        # 2. Eq. (V.8): Policy Distillation Loss (τ^2 * KL(P_teacher^τ || P_student^τ))
+        # 2. Eq. (V.7): Policy Distillation Loss (τ^2 * KL(P_teacher^τ || P_student^τ))
+        #온도로 보정한 정책 분포의 KL 손실 | teacher_probs, loss_policy  [논문] PDF 74쪽(본문 56쪽) | V.7 | 66~68행 |
         student_log_probs = F.log_softmax(student_logits / self.tau, dim=-1)
         teacher_probs = F.softmax(teacher_logits / self.tau, dim=-1)
         loss_policy = (self.tau ** 2) * self.kl_div(student_log_probs, teacher_probs)
 
-        # 3. Eq. (V.9): Reasoning Cosine Distance Loss (1 - cos(E_reasoning, H'_student))
+        # 3. Eq. (V.8): Reasoning Cosine Distance Loss (1 - cos(E_reasoning, H'_student))
+        #근거 벡터 코사인 손실 | cosine_score, loss_reasoning  [논문] PDF 74쪽(본문 56쪽) | V.8 | 72~73행 |
         cosine_score = self.cosine_sim(student_projected, teacher_reasoning)
         loss_reasoning = 1.0 - cosine_score.mean()
 
+        #과제·정책·근거 손실 결합 | total_loss  [논문] PDF 76쪽(본문 58쪽) | V.10 | 76~81행 |
         total_loss = (
             self.lambda_task * loss_task
             + self.lambda_policy * loss_policy
@@ -77,6 +81,7 @@ class ReasoningDistillationLoss(nn.Module):
         return total_loss, loss_task, loss_policy, loss_reasoning
 
 
+#직교성·상한 수치 점검 함수 | inner_prod, upper_bound  [논문] PDF 75쪽(본문 57쪽) | V.9 관련 | 85~114행 |
 def verify_property_5_1_orthogonality(
     h_projected: torch.Tensor, e_reasoning: torch.Tensor
 ) -> Dict[str, float]:
@@ -285,6 +290,7 @@ class StudentDistillationTrainer:
                 sampled_actions = dist.sample()
                 old_log_probs = dist.log_prob(sampled_actions)
 
+            #학생의 보상과 TD·GAE 계산 | step_rewards, delta, gae  [논문] PDF 74쪽(본문 56쪽) | 학생 PPO | 294~314행 |
             act_np = sampled_actions.cpu().numpy()
             val_np = all_vals.cpu().numpy()
             w_chosen = action_weights_np[act_np]
@@ -320,6 +326,7 @@ class StudentDistillationTrainer:
                 b_idx = torch.as_tensor(perm[s : s + self.batch_size], dtype=torch.long, device=self.device)
                 optimizer.zero_grad()
 
+                #학생 손실 역전파와 학습 갱신 | optimizer, h_proj  [논문] PDF 77쪽(본문 59쪽) | 가중치 갱신 | 330~353행 |
                 s_logits, s_val, h_proj = model(lob_t[b_idx])
                 cur_dist = torch.distributions.Categorical(logits=s_logits)
                 new_lp = cur_dist.log_prob(sampled_actions[b_idx])
@@ -342,6 +349,7 @@ class StudentDistillationTrainer:
                 )
                 tot_l.backward()
                 nn.utils.clip_grad_norm_(model.parameters(), max_norm=self.max_grad_norm)
+                #학생 신경망의 매개변수 갱신 | optimizer.step  [논문] PDF 76쪽(본문 58쪽) | V.10 구현 | 353행 |
                 optimizer.step()
 
                 ep_tot += float(tot_l.item())

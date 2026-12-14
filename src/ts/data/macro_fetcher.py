@@ -108,6 +108,7 @@ class MacroAssetFetcher:
         frame.attrs.update(resolution="1d", timestamp_semantics="bar_close")
         return self._slice_utc(frame, start_utc, end_utc)
 
+    #자산별 시간 수익률 정렬 함수 | build_aligned_60_asset_returns  [논문] PDF 82쪽(본문 64쪽) | 자산 입력 | 112~168행 |
     def build_aligned_60_asset_returns(self, btc_hourly_index: pd.DatetimeIndex,
                                       crypto_symbols: Sequence[str] = CRYPTO_20_SYMBOLS,
                                       macro_symbols: Sequence[str] = MACRO_ETF_FX_40_SYMBOLS) -> pd.DataFrame:

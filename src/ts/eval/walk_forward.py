@@ -32,6 +32,7 @@ class WalkForwardFold:
     test_indices: np.ndarray
 
 
+#학습·시험 구간 인덱스 생성 | tr_idx, te_idx  [논문] PDF 86쪽(본문 68쪽) | 전진 검증 | 36~84행 |
 def generate_phase2_walk_forward_folds(
     timestamps: pd.DatetimeIndex,
     first_train_start: str = "2020-10-01T00:00:00Z",
@@ -83,6 +84,7 @@ def generate_phase2_walk_forward_folds(
     return folds
 
 
+#1단계 분할 함수 | generate_phase1_kfold_splits  [논문] PDF 85쪽(본문 67쪽) | 비교 설계 | 88~104행 |
 def generate_phase1_kfold_splits(
     eval_indices: np.ndarray,
     n_splits: int = 5,

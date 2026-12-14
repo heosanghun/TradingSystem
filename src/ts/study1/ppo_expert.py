@@ -26,7 +26,7 @@ from scipy.signal import lfilter
 from ts.study1.per_buffer import SegmentTreePERBuffer
 from ts.study1.regime_labeling import REGIME_BEAR, REGIME_BULL
 
-
+#행동 다섯 개와 목표 비중 | ACTION_WEIGHTS  [논문 ②-1] PDF 53쪽(본문 35쪽) · PDF 27쪽(본문 9쪽) | 표 3.2 | 30~31행 |
 ACTION_WEIGHTS = np.array([-1.0, -0.5, 0.0, 0.5, 1.0], dtype=np.float64)
 NEUTRAL_ACTION_INDEX = 2
 
@@ -52,10 +52,11 @@ def compute_regime_rewards(
     if n == 0:
         return np.empty(0, dtype=np.float32), np.empty(0, dtype=np.float32)
 
+    #투자 비중·시장 수익률·편도 비용률 | w, r_mkt, c_rate  [논문 ③-0] PDF 53쪽(본문 35쪽) | III.17 관련 | 56~58행 |
     w = np.asarray(chosen_weights, dtype=np.float64)
     r_mkt = np.asarray(bar_asset_returns, dtype=np.float64)
     c_rate = np.asarray(one_way_cost_rates, dtype=np.float64)
-
+    #직전 비중 계산과 구간 시작 시 초기화 | prev_w, seg_mask  [논문 ③-1] PDF 53쪽(본문 35쪽) | III.17 관련 | 60~68행 |
     prev_w = np.empty(n, dtype=np.float64)
     prev_w[0] = 0.0
     if n > 1:
@@ -65,13 +66,16 @@ def compute_regime_rewards(
         prev_w[seg_mask] = 0.0
     else:
         seg_mask = None
-
+    #비중 변화량·거래비용·순수익률 | turnover, cost, net_returns  [논문 ③-2] PDF 53쪽(본문 35쪽) | III.17 관련 | 70~73행 |
     turnover = np.abs(w - prev_w)
     cost = c_rate * turnover
+    #투자 수익에서 거래비용 차감 | net_returns, w, r_mkt, cost  [논문 ③-2가] PDF 53쪽(본문 35쪽) | III.17 관련 | 73행 | 시연 1/8
     net_returns = w * r_mkt - cost
 
+    #상승장 로그 보상 | rewards, net_returns  [논문 ③-3] PDF 54쪽(본문 36쪽) | III.18 | 76~77행 |
     if regime_id == REGIME_BULL:
         rewards = np.log(np.maximum(1.0 + net_returns, 1e-6))
+    #하락장 소르티노 제한 후 비용 벌점 차감 | sortino_step, dd, rewards  [논문 ③-4] PDF 54쪽(본문 36쪽) | III.19 | 79~93행 |
     elif regime_id == REGIME_BEAR:
         excess = net_returns - hourly_rf
         downside_sq = np.minimum(0.0, excess) ** 2
@@ -87,6 +91,7 @@ def compute_regime_rewards(
         dd = np.sqrt(np.maximum((csum_dn[idx_end] - csum_dn[idx_start]) / cnt, 0.0))
         sortino_step = mean_ex / np.maximum(dd, bear_dd_floor)
         rewards = np.clip(sortino_step, -10.0, 10.0) - bear_cost_penalty * cost
+    #횡보장 순수익에서 회전율 벌점 차감 | rewards, sideways_turnover_penalty  [논문 ③-5] PDF 54쪽(본문 36쪽) | III.20 | 95~96행 |
     else:
         rewards = net_returns - sideways_turnover_penalty * turnover
 
@@ -116,6 +121,7 @@ class _MLPHead(nn.Module):
 class RegimePPOExpert:
     """Single regime-specialized PPO+PER expert seeded deterministically."""
 
+    #할인율·클리핑·학습률 기본값 | gamma, clip_eps  [논문] PDF 115쪽(본문 97쪽) | 표 A.1 | 125~147행 |
     def __init__(
         self,
         regime_id: int,
@@ -165,6 +171,7 @@ class RegimePPOExpert:
         torch.manual_seed(seed)
         self.rng = np.random.default_rng(seed)
 
+        #정책망·가치망과 AdamW 초기화 | opt_actor, opt_critic  [논문 ⑥-0] PDF 115쪽(본문 97쪽) | 표 A.1 구현 | 175~179행 |
         self.actor = _MLPHead(self.obs_dim, hidden_dims, action_dim).to(self.device)
         self.critic = _MLPHead(self.obs_dim, hidden_dims, 1).to(self.device)
         self.lr_actor = lr_actor
@@ -252,6 +259,7 @@ class RegimePPOExpert:
         (falls back to full training fold if fewer than 32 bars match its regime).
         Populates `self.last_training_logs_` with per-rollout convergence diagnostics.
         """
+        #국면별 학습 표본과 연속 구간 구성 | s_arr, r_arr, c_arr  [논문 ①-1] PDF 53쪽(본문 35쪽) | 구현 | 263~279행 |
         self.last_training_logs_ = []
         if regime_mask is not None and int(np.sum(regime_mask)) >= 32:
             idx = np.where(regime_mask)[0]
@@ -274,12 +282,14 @@ class RegimePPOExpert:
         if n < 4:
             return []
 
+        #TD·GAE 계산을 끊을 구간 경계 설정 | seg_bounds, seg_arg  [논문 ①-2] PDF 34쪽(본문 16쪽) | II.7 보조 | 286~289행 |
         use_seg = bool(self.respect_segment_boundaries)
         seg_arg = seg_starts if use_seg else None
         seg_bounds = list(np.where(seg_starts)[0]) + [n] if use_seg else [0, n]
         seg_list = seg_starts.tolist()
         ar_n = np.arange(n)
 
+        #학습률 조정기 생성 | CosineAnnealingLR  [논문] PDF 115쪽(본문 97쪽) | 표 A.1 | 293~299행 |
         for pg in self.opt_actor.param_groups:
             pg["lr"] = self.lr_actor
             pg.pop("initial_lr", None)
@@ -288,12 +298,14 @@ class RegimePPOExpert:
         )
         mean_rewards: list[float] = []
 
+        #상태를 텐서로 변환하고 비중 후보 준비 | s_tensor, w_grid_dev  [논문 ①-3] PDF 33쪽(본문 15쪽) | 관측 구현 | 302~305행 |
         s_tensor = torch.as_tensor(s_arr, dtype=torch.float32, device=self.device)
         w_grid_dev = torch.tensor(ACTION_WEIGHTS, dtype=torch.float32, device=self.device).view(
             1, self.action_dim, 1
         )
 
         for r_step in range(total_rollouts):
+            #중요도 보정 지수의 선형 증가 | beta  [논문 ⑤-3가] PDF 55쪽(본문 37쪽) | III.22 | 309~311행 |
             beta = self.per_beta_start + (self.per_beta_end - self.per_beta_start) * (
                 r_step / max(1, total_rollouts - 1)
             )
@@ -329,6 +341,7 @@ class RegimePPOExpert:
                 greedy_prev_a_arr = np.empty(n, dtype=np.int64)
                 greedy_np = np.empty(n, dtype=np.int64)
 
+                #직전 비중을 반영한 행동 표본 추출 | act_np, weights_np  [논문 ②-2] PDF 53쪽(본문 35쪽) | 표 3.2 구현 | 345~373행 |
                 pa = NEUTRAL_ACTION_INDEX
                 gpa = NEUTRAL_ACTION_INDEX
                 for i in range(n):
@@ -363,6 +376,7 @@ class RegimePPOExpert:
 
                 sampled_turnover = float(np.mean(np.abs(weights_np - prev_w_np)))
                 greedy_turnover = float(np.mean(np.abs(greedy_weights_np - greedy_prev_w_np)))
+                #기존 정책의 로그 확률과 가치 추정 저장 | old_log_probs, val_np  [논문 ②-3] PDF 33쪽(본문 15쪽) | II.6 준비 | 380~388행 |
                 rollout_entropy = float(np.mean(ent_np[ar_n, prev_a_arr]))
                 val_np = vals_np[ar_n, prev_a_arr].astype(np.float32)
 
@@ -372,6 +386,7 @@ class RegimePPOExpert:
                 )
                 prev_w_t = torch.as_tensor(prev_w_np, dtype=torch.float32, device=self.device).unsqueeze(-1)
                 obs_rollout = torch.cat([s_tensor, prev_w_t], dim=-1)
+            #직전 비중 입력을 끈 경우의 행동 선택 | actions, weights_np  [논문 ②-4] PDF 27쪽(본문 9쪽) | 선택 구현 | 390~403행 |
             else:
                 with torch.no_grad():
                     logits = self.actor(s_tensor)
@@ -407,6 +422,7 @@ class RegimePPOExpert:
                 val_np = values.cpu().numpy()
                 obs_rollout = s_tensor
 
+            #국면별 보상 계산 함수 호출 | rewards_np, weights_np  [논문 ③-6] PDF 54쪽(본문 36쪽) | III.18~20 호출 | 426~436행 | 시연 2/8
             rewards_np, _ = compute_regime_rewards(
                 regime_id=self.regime_id,
                 bar_asset_returns=r_arr,
@@ -421,6 +437,7 @@ class RegimePPOExpert:
             m_rew = float(np.mean(rewards_np))
             mean_rewards.append(m_rew)
 
+            #TD 오차 계산, 구간 끝의 다음 가치 생략 | deltas, val_np  [논문 ④] PDF 34쪽(본문 16쪽) | II.7 | 441~453행 |
             deltas = np.empty(n, dtype=np.float32)
             advantages = np.empty(n, dtype=np.float32)
             gl = float(self.gamma * self.gae_lambda)
@@ -428,18 +445,23 @@ class RegimePPOExpert:
                 s0 = seg_bounds[idx_b]
                 s1 = seg_bounds[idx_b + 1]
                 if s1 - s0 > 1:
+                    #보상에 할인한 다음 가치를 더한 뒤 현재 가치 차감 | deltas, rewards_np, val_np  [논문 ④-1] PDF 34쪽(본문 16쪽) | II.7 | 449~451행 | 시연 3/8
                     deltas[s0 : s1 - 1] = (
                         rewards_np[s0 : s1 - 1] + self.gamma * val_np[s0 + 1 : s1] - val_np[s0 : s1 - 1]
                     )
+                #구간 마지막 봉의 다음 가치를 0으로 처리 | deltas, rewards_np, val_np  [논문 ④-2] PDF 34쪽(본문 16쪽) | II.7 경계 | 453행 |
                 deltas[s1 - 1] = rewards_np[s1 - 1] - val_np[s1 - 1]
+                #TD 오차를 역순으로 누적한 GAE | advantages, gl  [논문 ⑤-1] PDF 34쪽(본문 16쪽) | II.7 | 455~457행 | 시연 4/8
                 advantages[s0:s1] = lfilter(
                     [1.0], [1.0, -gl], deltas[s0:s1][::-1].astype(np.float64)
                 )[::-1].astype(np.float32)
 
+            #가치 학습 목표와 이점 정규화 | returns_np, norm_adv  [논문 ⑤-2] PDF 34쪽(본문 16쪽) | II.7 후처리 | 460~462행 |
             returns_np = advantages + val_np
             adv_std = float(np.std(advantages))
             norm_adv = (advantages - float(np.mean(advantages))) / max(adv_std, 1e-6)
 
+            #TD 오차로 우선순위 버퍼 구성 | per, deltas  [논문 ⑤-3나] PDF 55쪽(본문 37쪽) | III.21 | 465~466행 |
             per = SegmentTreePERBuffer(alpha=self.per_alpha)
             per.build_from_td_errors(deltas)
 
@@ -456,42 +478,55 @@ class RegimePPOExpert:
 
             for _ in range(self.ppo_epochs):
                 for _ in range(batches_per_epoch):
+                    #미니배치 추출과 중요도 가중치 변환 | b_idx, is_w, w_t  [논문 ⑤-3다] PDF 55쪽(본문 37쪽) | III.21~22 | 482~484행 |
                     b_idx, is_w = per.sample(self.minibatch_size, beta=beta, rng=self.rng)
                     b_idx_t = torch.as_tensor(b_idx, dtype=torch.long, device=self.device)
                     w_t = torch.as_tensor(is_w, dtype=torch.float32, device=self.device)
 
+                    #클리핑 목적에 중요도와 엔트로피 반영 | ratio, actor_loss  [논문 ⑤-4] PDF 33쪽(본문 15쪽) | II.6 | 487~498행 |
                     obs_mb = obs_rollout[b_idx_t]
                     cur_logits = self.actor(obs_mb)
                     cur_dist = torch.distributions.Categorical(logits=cur_logits)
                     new_lp = cur_dist.log_prob(actions[b_idx_t])
                     entropy = cur_dist.entropy()
 
+                    #새 정책과 기존 정책의 행동 확률비 계산 | ratio, new_lp, old_log_probs  [논문 ⑤-4가] PDF 33쪽(본문 15쪽) | II.6 | 494행 | 시연 5/8
                     ratio = torch.exp(new_lp - old_log_probs[b_idx_t])
                     surr1 = ratio * adv_t[b_idx_t]
                     surr2 = torch.clamp(ratio, 1.0 - self.clip_eps, 1.0 + self.clip_eps) * adv_t[b_idx_t]
+                    #두 목적값 중 작은 값에 엔트로피와 중요도 반영 | actor_loss, surr1, surr2  [논문 ⑤-4나] PDF 33쪽(본문 15쪽) | II.6 | 498행 | 시연 6/8
                     actor_loss = -(w_t * (torch.min(surr1, surr2) + self.entropy_coef * entropy)).mean()
 
+                    #가치망의 가중 평균제곱오차 손실 | pred_v, critic_loss  [논문 ⑤-5] PDF 34쪽(본문 16쪽) · PDF 33쪽(본문 15쪽) | II.6·7 관련 구현 | 501~504행 |
                     pred_v = self.critic(obs_mb).squeeze(-1)
                     td_new = (ret_t[b_idx_t] - pred_v).detach().cpu().numpy()
                     raw_v_mse = (w_t * (pred_v - ret_t[b_idx_t]).pow(2)).mean()
                     critic_loss = self.value_coef * raw_v_mse
 
+                    #정책망 역전파·기울기 제한·갱신 | opt_actor, actor_loss  [논문 ⑥-1] PDF 115쪽(본문 97쪽) · PDF 33쪽(본문 15쪽) | 표 A.1 구현 | 507~512행 |
                     self.opt_actor.zero_grad()
+                    #역전파로 정책 손실의 기울기 계산 | actor_loss.backward  [논문 ⑥-1가] PDF 33쪽(본문 15쪽) | II.6 구현 | 509행 | 시연 7/8
                     actor_loss.backward()
                     nn.utils.clip_grad_norm_(self.actor.parameters(), max_norm=0.5)
+                    #AdamW로 정책망 매개변수 갱신 | opt_actor.step  [논문 ⑥-1나] PDF 115쪽(본문 97쪽) | 표 A.1 구현 | 512행 | 시연 8/8
                     self.opt_actor.step()
 
+                    #가치망 역전파·기울기 제한·갱신 | opt_critic, critic_loss  [논문 ⑥-2] PDF 115쪽(본문 97쪽) · PDF 34쪽(본문 16쪽) | 표 A.1 구현 | 515~520행 |
                     self.opt_critic.zero_grad()
+                    #역전파로 가치 손실의 기울기 계산 | critic_loss.backward  [논문 ⑥-2가] PDF 34쪽(본문 16쪽) | II.7 관련 구현 | 517행 |
                     critic_loss.backward()
                     nn.utils.clip_grad_norm_(self.critic.parameters(), max_norm=0.5)
+                    #AdamW로 가치망 매개변수 갱신 | opt_critic.step  [논문 ⑥-2나] PDF 115쪽(본문 97쪽) | 표 A.1 구현 | 520행 |
                     self.opt_critic.step()
 
+                    #갱신 전 계산한 가치 잔차로 우선순위 수정 | per, td_new  [논문 ⑥-3] PDF 55쪽(본문 37쪽) | III.21 관련 구현 | 523행 |
                     per.update_priorities(b_idx, td_new)
 
                     sum_v_loss += float(raw_v_mse.item())
                     sum_a_loss += float(actor_loss.item())
                     n_updates += 1
 
+            #정책망 학습률 코사인 감쇠 진행 | sched_actor  [논문 ⑥-4] PDF 115쪽(본문 97쪽) | 표 A.1 구현 | 530행 |
             sched_actor.step()
 
             greedy_counts = np.bincount(greedy_np, minlength=self.action_dim)

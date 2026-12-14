@@ -65,6 +65,7 @@ class DynamicFinancialHypergraph:
             self._compute_random_walk_operators()
         )
 
+    #스펙트럴 분할과 전역 묶음 추가 | lap, hyperedges  [논문] PDF 63쪽(본문 45쪽) | 그룹 구성 | 69~153행 |
     def _build_spectral_hyperedges(self) -> List[HyperEdgeRecord]:
         n_v = len(self.nodes)
         edges = list(self.simple_edges.values())
@@ -158,6 +159,7 @@ class DynamicFinancialHypergraph:
         With lazy self-lag `(1 - eps_self) P_rw + eps_self I` ensuring strict aperiodicity
         while preserving the degree-proportional stationary distribution `π(v) = d(v) / Σ_u d(u)`.
         """
+        #소속 행렬과 전이 행렬 | H, p_raw, P  [논문] PDF 63쪽(본문 45쪽) | IV.5 | 163~189행 |
         n_v = len(self.nodes)
         n_e = len(self.hyperedges)
         if n_v == 0:
@@ -177,6 +179,7 @@ class DynamicFinancialHypergraph:
         inv_de = np.diag(1.0 / np.maximum(d_e, 1e-12))
         W = np.diag(w_vec)
 
+        #전이 행렬에 자기 전이 확률을 더하고 행 정규화 | p_raw, P  [논문] PDF 63쪽(본문 45쪽) | IV.5 | 183~186행 |
         p_raw = inv_dv @ H @ W @ inv_de @ H.T
         # Self-lag term (5%) guarantees strict aperiodicity without altering stationary π(v)
         P = 0.95 * p_raw + 0.05 * np.eye(n_v)
@@ -185,6 +188,7 @@ class DynamicFinancialHypergraph:
         pi = d_v / max(float(np.sum(d_v)), 1e-12)
         return H, w_vec, P, pi
 
+    #검증된 개별 연결을 분류 | simple_edges  [논문] PDF 64쪽(본문 46쪽) | 토론 입력 | 192~209행 |
     def positive_and_danger_edges(
         self, target_asset: str = "BTCUSDT"
     ) -> Tuple[List[VerifiedSimpleEdge], List[VerifiedSimpleEdge]]:
@@ -275,7 +279,8 @@ def build_daily_hypergraph(
                 edge_week_cache[cache_tuple] = (decision, conf, rationale)
 
         if decision == "ACCEPT":
-            # Eq. (IV.5): w(e) = alpha * TE_tilde + (1 - alpha) * LLM_score
+            # Eq. (IV.4): w(e) = alpha * TE_tilde + (1 - alpha) * LLM_score
+            #전이 엔트로피와 검증 신뢰도 결합 | w_e, conf  [논문] PDF 62쪽(본문 44쪽) | IV.4 | 284~295행 |
             w_e = float(np.clip(alpha * cand.te_norm + (1.0 - alpha) * conf, 0.0, 1.0))
             verified.append(
                 VerifiedSimpleEdge(

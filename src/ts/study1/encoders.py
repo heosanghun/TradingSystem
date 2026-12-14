@@ -47,6 +47,7 @@ class CBAMBlock(nn.Module):
         padding = spatial_kernel // 2
         self.spatial_conv = nn.Conv2d(2, 1, kernel_size=spatial_kernel, padding=padding, bias=False)
 
+    #채널·공간 어텐션 마스크 | mc, ms  [논문] PDF 41쪽(본문 23쪽) · PDF 43쪽(본문 25쪽) | III.2·3 | 51~61행 |
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         b, c, _, _ = x.shape
         avg_pool = F.adaptive_avg_pool2d(x, 1).view(b, c)
@@ -92,6 +93,7 @@ class VisualResNetCBAMEncoder(nn.Module):
             nn.LayerNorm(out_dim),
         )
 
+    #특징 풀링과 선형 투영 | gap, proj  [논문] PDF 43쪽(본문 25쪽) | 시각 인코더 | 97~102행 |
     def forward(self, img: torch.Tensor) -> torch.Tensor:
         f = self.stem(img)
         f = self.layer4(self.layer3(self.layer2(self.layer1(f))))
@@ -124,12 +126,14 @@ class TechnicalIndicatorCalculator:
         l = ohlcv_df["low"].astype(np.float64)
         v = ohlcv_df["volume"].astype(np.float64)
 
+        #지수이동평균 차이와 신호선 | macd, macd_sig  [논문] PDF 45쪽(본문 27쪽) | III.4 | 130~134행 |
         ema12 = c.ewm(span=12, adjust=False).mean()
         ema26 = c.ewm(span=26, adjust=False).mean()
         macd = (ema12 - ema26) / (c + eps)
         macd_sig = macd.ewm(span=9, adjust=False).mean()
         macd_hist = macd - macd_sig
 
+        #상승·하락 평균을 이용한 RSI | rs, rsi_14  [논문] PDF 45쪽(본문 27쪽) | III.5 | 137~143행 |
         delta = c.diff().fillna(0.0)
         gain = delta.clip(lower=0.0)
         loss = (-delta).clip(lower=0.0)
@@ -138,6 +142,7 @@ class TechnicalIndicatorCalculator:
         rs = avg_gain / (avg_loss + eps)
         rsi_14 = (100.0 - (100.0 / (1.0 + rs))) / 100.0
 
+        #실제 변동폭과 ATR | tr, atr_14  [논문] PDF 45쪽(본문 27쪽) | III.6 | 146~149행 |
         prev_c = c.shift(1).fillna(c)
         tr = pd.concat([(h - l), (h - prev_c).abs(), (l - prev_c).abs()], axis=1).max(axis=1)
         atr_14 = tr.ewm(alpha=1.0 / 14.0, adjust=False).mean()
@@ -189,6 +194,7 @@ class TechnicalIndicatorCalculator:
             index=ohlcv_df.index,
         )
 
+        #이동 구간별 표준화 | roll_mean  [논문] PDF 45쪽(본문 27쪽) | 정규화 | 198~201행 |
         roll_mean = raw.rolling(self.zscore_window, min_periods=2).mean().fillna(raw)
         roll_std = raw.rolling(self.zscore_window, min_periods=2).std().fillna(1.0).replace(0.0, 1.0)
         z = ((raw - roll_mean) / (roll_std + 1e-6)).clip(-5.0, 5.0).fillna(0.0)
@@ -220,16 +226,20 @@ class CrossModalStateFusion(nn.Module):
         self.w_v_tech = nn.Linear(d_tech, d_model, bias=False)
         self.norm = nn.LayerNorm(d_model)
 
+    #세 입력에서 상태 벡터 생성 | q, k, v, s_t  [논문] PDF 47쪽(본문 29쪽) | III.9~12 | 230~244행 |
     def forward_with_weights(
         self, f_visual: torch.Tensor, f_tech: torch.Tensor, f_senti: torch.Tensor
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        #교차 어텐션의 내적과 정규화 | attn_weights, h_cross  [논문] PDF 35쪽(본문 17쪽) | II.9 관련 | 234~244행 |
         q = self.w_q(f_senti).unsqueeze(1)
         k = torch.stack([self.w_k_vis(f_visual), self.w_k_tech(f_tech)], dim=1)
         v = torch.stack([self.w_v_vis(f_visual), self.w_v_tech(f_tech)], dim=1)
 
         scores = torch.bmm(q, k.transpose(1, 2)) / math.sqrt(self.d_model)
         attn_weights = F.softmax(scores, dim=-1)
+        #어텐션 가중치로 시각·지표 특징 결합 | attn_weights, h_cross  [논문] PDF 47쪽(본문 29쪽) | III.11 관련 | 241~244행 |
         h_cross = torch.bmm(attn_weights, v)
+        #잔차 연결과 층 정규화로 상태 벡터 생성 | s_t, q, h_cross  [논문] PDF 47쪽(본문 29쪽) | III.12 | 243행 |
         s_t = self.norm(q + h_cross).squeeze(1)
         return s_t, attn_weights.squeeze(1)
 
@@ -313,6 +323,7 @@ class MultimodalStateEncoder(nn.Module):
 
         self.aux_regime_head = nn.Linear(d_state, 3)
 
+    #세 입력의 인코딩과 결합 | f_vis, f_tech, f_senti  [논문] PDF 39쪽(본문 21쪽) | 연구 1 | 327~372행 |
     def extract_modalities(
         self,
         chart_imgs: Optional[torch.Tensor],

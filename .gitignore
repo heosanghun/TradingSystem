@@ -30,6 +30,7 @@ __pycache__/
 # Local credentials (never commit)
 .env
 .env.*
+/tools/BinanceKeySetup.exe
 
 # Coordination files of the development agents (kept locally, not published)
 /collab/

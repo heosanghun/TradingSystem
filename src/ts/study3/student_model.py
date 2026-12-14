@@ -30,6 +30,7 @@ class Student1DCNN(nn.Module):
         action_dim: int = 5,
         llm_dim: int = 768,
     ) -> None:
+        #학생의 투영층과 정책·가치 출력 | projection_head, actor, critic  [논문] PDF 120쪽(본문 102쪽) | 부록 C | 34~50행 |
         super().__init__()
         self.conv1 = nn.Conv1d(input_dim, 64, kernel_size=3, padding=1)
         self.pool1 = nn.MaxPool1d(kernel_size=2, stride=2)
@@ -47,18 +48,21 @@ class Student1DCNN(nn.Module):
         self.actor = nn.Linear(hidden_dim, action_dim)
         self.critic = nn.Linear(hidden_dim, 1)
 
+    #합성곱과 풀링 후 은닉 표현 생성 | conv1, conv2, gap  [논문] PDF 71쪽(본문 53쪽) | 학생 특징 | 52~56행 |
     def encode_hidden(self, x: torch.Tensor) -> torch.Tensor:
         # x: (B, 40, 100)
         x = self.pool1(F.relu(self.conv1(x)))
         x = self.pool2(F.relu(self.conv2(x)))
         return self.norm(self.gap(x).squeeze(-1))  # H: (B, 128)
 
+    #은닉 벡터를 근거 공간에 투영 | h, h_proj  [논문] PDF 73쪽(본문 55쪽) | V.5 | 59~63행 |
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Full training forward pass returning `(action_logits, state_value, h_proj)`."""
         h = self.encode_hidden(x)                  # H:  (B, 128)
         h_proj = self.projection_head(h)           # H': (B, 768)
         return self.actor(h), self.critic(h), h_proj
 
+    #운용 시 정책 출력 | actions, probs  [논문] PDF 78쪽(본문 60쪽) | 연구 3 | 67~78행 |
     @torch.no_grad()
     def act_online(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """
@@ -140,6 +144,7 @@ def execute_student_weights(probs, action_weights, mode: str = "gate", threshold
     """
     import numpy as np
 
+    #신뢰도·기댓값 등 실행 방식 분기 | mode, aw  [논문] PDF 78쪽(본문 60쪽) | 비중 변환 | 148~163행 |
     p = np.asarray(probs, dtype=np.float64)
     aw = np.asarray(action_weights, dtype=np.float64)
     if mode == "gate":

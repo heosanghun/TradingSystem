@@ -42,6 +42,7 @@ class Table615XAIMetrics:
         return asdict(self)
 
 
+#인용·기각·결정 변화율 집계 | citation_stats, flip_rate  [논문] PDF 95쪽(본문 77쪽) | 설명 지표 | 46~78행 |
 def compute_table_615_xai_metrics(
     citation_stats: CitationVerificationStats,
     shap_result: ModalitySHAPResult,

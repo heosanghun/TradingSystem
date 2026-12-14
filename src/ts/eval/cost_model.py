@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 
+#실제 변동폭과 와일더 ATR | compute_wilder_atr  [논문] PDF 87쪽(본문 69쪽) | VI.6·7 | 22~46행 |
 def compute_wilder_atr(
     high: np.ndarray | pd.Series,
     low: np.ndarray | pd.Series,
@@ -88,6 +89,7 @@ def compute_phase2_step_cost_rate(
       `s_t = c_fee + κ * (ATR_14,t / P_t) + η * (Q_t / V_t)`
     where `Q_t = |Δw_t| * prev_equity / P_t` is traded BTC base volume.
     """
+    #변동성·거래량 기반 편도 비용 | nu_t, impact  [논문] PDF 87쪽(본문 69쪽) | VI.8 | 93~105행 |
     if abs_delta_w <= 1e-12:
         return 0.0
     p = max(float(price_t), 1e-8)

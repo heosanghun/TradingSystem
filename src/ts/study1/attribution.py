@@ -48,6 +48,7 @@ _SHAPLEY_WEIGHT_BY_SIZE = {
 }
 
 
+#모달리티 조합별 기여도 산출 | eval_coalition  [논문] PDF 93쪽(본문 75쪽) | VI.12 관련 | 53~231행 |
 @torch.no_grad()
 def compute_modality_group_shapley(
     concat_modalities: np.ndarray,

@@ -78,6 +78,7 @@ class DynamicRegimeEnsemble:
         if log_root is not None:
             log_root.mkdir(parents=True, exist_ok=True)
 
+        #국면별 전문가 학습 호출 | exp, hist  [논문] PDF 53쪽(본문 35쪽) | 전문가 학습 | 82~96행 |
         for r_id, experts in self.pools.items():
             mask = train_regimes == r_id
             r_trajectory: List[float] = []
@@ -107,6 +108,7 @@ class DynamicRegimeEnsemble:
             summary[r_id] = r_trajectory
         return summary
 
+    #롤링 샤프를 가중치로 변환 | rolling_sharpes, exp_s  [논문] PDF 56쪽(본문 38쪽) | III.23 | 113~132행 |
     @staticmethod
     def compute_boltzmann_weights(
         rolling_sharpes: np.ndarray,
@@ -208,6 +210,7 @@ class DynamicRegimeEnsemble:
                 else:
                     srs[k] = 0.0
 
+            #국면별 전문가 정책의 가중합 | w_k, p_bar  [논문] PDF 56쪽(본문 38쪽) | III.24 | 214~221행 |
             w_k = self.compute_boltzmann_weights(srs, temperature=temperature)
             exp_weights_log[t] = w_k.astype(np.float32)
             p_bar = np.zeros(5, dtype=np.float64)

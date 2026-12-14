@@ -108,6 +108,7 @@ def _run_study1_fold_branch(
         charts_all, tech_all, senti_all, device=device, indices=te_idx
     )
 
+    #국면 분류기 학습과 시험 예측 | clf, te_pred_regimes  [논문] PDF 49쪽(본문 31쪽) | 연구 1 | 112~126행 |
     clf = XGBoostRegimeClassifier(
         n_estimators=cfg.study1_encoders.xgb_n_estimators,
         max_depth=cfg.study1_encoders.xgb_max_depth,
@@ -150,6 +151,7 @@ def _run_study1_fold_branch(
             "device": device,
         },
     )
+    #횡보장 벌점 설정을 학습에 전달 | sideways_turnover_penalty  [논문] PDF 54쪽(본문 36쪽) | 실행 인수 | 155~165행 |
     ens.train_all_pools(
         train_states=tr_states,
         train_regimes=tr_pred_regimes,
@@ -162,6 +164,7 @@ def _run_study1_fold_branch(
         tag_prefix=tag_prefix,
     )
 
+    #앙상블의 행동과 목표 비중 | ens_probs, w_out  [논문] PDF 57쪽(본문 39쪽) | 연구 1 출력 | 168~179행 |
     ens_probs, chosen_acts, w_out = ens.rollout_causal_policy(
         states=te_states,
         active_regimes=te_pred_regimes,
@@ -281,6 +284,7 @@ def main() -> None:
     senti_all = senti_df.to_numpy(dtype=np.float32)
 
     closes = df_all["close"].to_numpy(dtype=np.float64)
+    #다음 봉 종가 수익률 | next_ret_all  [논문] PDF 53쪽(본문 35쪽) | 입력 시점 | 288~289행 |
     next_ret_all = np.zeros(len(df_all), dtype=np.float64)
     next_ret_all[:-1] = (closes[1:] / np.maximum(closes[:-1], 1e-8)) - 1.0
     base_costs_all = compute_phase2_bar_base_cost_rates(
@@ -338,6 +342,7 @@ def main() -> None:
         tr_idx = fold.train_indices
         te_idx = fold.test_indices
 
+        #연구 1에서 선택한 추세 스캐닝 라벨 | TrendScanningLabeler, tr_labels  [논문] PDF 48쪽(본문 30쪽) | 실제 호출 | 346~354행 |
         use_q = bool(cfg.study1_encoders.trend_scan_use_quantile)
         labeler = TrendScanningLabeler(
             horizon_min=cfg.study1_encoders.trend_scan_min_horizon,

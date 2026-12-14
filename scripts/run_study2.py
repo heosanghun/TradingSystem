@@ -220,6 +220,7 @@ def main() -> None:
                             simple_edges=[VerifiedSimpleEdge(**row) for row in saved["edges"]],
                             max_hyperedges=cfg.study2.max_hyperedges)
                     else:
+                        #과거 수익률 창에서 후보 생성 | win_ret_df, cands  [논문] PDF 60쪽(본문 42쪽) | 그림 4.1 | 224~238행 |
                         win_ret_df = returns_60_df.iloc[max(0, int(bar_idx) - rolling_bars):bar_idx]
                         cands = discover_candidate_edges_cached(
                             win_ret_df, cache_path=cache_dir / "hypergraph" / f"{day_str}.parquet",

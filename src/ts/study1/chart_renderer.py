@@ -68,6 +68,7 @@ class CandlestickChartRenderer:
         else:
             self.width, self.height = int(image_size[0]), int(image_size[1])
 
+    #가격 봉을 캔들 이미지로 변환 | render_pil  [논문] PDF 42쪽(본문 24쪽) | 차트 생성 | 72~123행 |
     def render_pil(
         self, opens: np.ndarray, highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, volumes: np.ndarray
     ) -> Image.Image:
@@ -137,6 +138,7 @@ class CandlestickChartRenderer:
         arr_chw = np.transpose(arr_hwc, (2, 0, 1))
         return (arr_chw - IMAGENET_MEAN) / IMAGENET_STD
 
+    #시점까지의 차트 구간 추출 | _extract_causal_window  [논문] PDF 42쪽(본문 24쪽) | 관측 창 | 142~165행 |
     def _extract_causal_window(
         self,
         o: np.ndarray,

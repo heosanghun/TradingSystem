@@ -8,6 +8,7 @@ separated solely by system prompts and enforced JSON output schemas.
 from __future__ import annotations
 
 
+#통계 후보의 경제적 근거 검토 입력 | EDGE_VERIFIER_SYSTEM_PROMPT  [논문] PDF 119쪽(본문 101쪽) | 부록 B | 12~40행 |
 EDGE_VERIFIER_SYSTEM_PROMPT = """[System Role]
 You are a world-class macroeconomic analyst and econometrician.
 
@@ -39,6 +40,7 @@ def format_edge_verifier_user_prompt(
     )
 
 
+#분석가와 위험 관리자 입력 양식 | ALPHA_ANALYST_SYSTEM_PROMPT, RISK_MANAGER_SYSTEM_PROMPT  [논문] PDF 119쪽(본문 101쪽) | 부록 B | 44~100행 |
 ALPHA_ANALYST_SYSTEM_PROMPT = """[System Role]
 You are a highly aggressive Quantitative Portfolio Manager whose primary goal
 is 'Alpha Generation' and trend-following.

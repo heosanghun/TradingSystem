@@ -190,6 +190,7 @@ class LOBWindowProcessor:
         # [0..19] Multi-horizon buy/sell volume depth shares across 10 rolling horizons
         s_tb = pd.Series(tb)
         s_ts = pd.Series(ts)
+        #시간 창별 대용 특징 표준화 | feats, zscore_window  [논문] PDF 71쪽(본문 53쪽) | V.4 관련 | 194~230행 |
         for idx, h_win in enumerate((1, 2, 3, 5, 8, 13, 21, 34, 55, 89)):
             b_sum = s_tb.rolling(h_win, min_periods=1).sum().to_numpy()
             a_sum = s_ts.rolling(h_win, min_periods=1).sum().to_numpy()

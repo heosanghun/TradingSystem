@@ -38,6 +38,7 @@ class CandidateEdge:
     sign_corr: float  # sign of lagged cross-correlation (+1 positive, -1 danger/inverse)
 
 
+#그레인저 검정 | f_stat, p_val  [논문] PDF 61쪽(본문 43쪽) | IV.1 | 42~83행 |
 def granger_var_ftest(x: np.ndarray, y: np.ndarray, lag: int = 24) -> Tuple[float, float]:
     """
     OLS residual-sum-of-squares F-test for `X -> Y` under Eq. (IV.1):
@@ -119,6 +120,7 @@ def _silverman_kde_entropy_1d_or_nd(samples_nd: np.ndarray, eval_sub: int = 256)
     return float(-np.mean(log_p))
 
 
+#정규화 전이 엔트로피 | te_norm  [논문] PDF 61쪽(본문 43쪽) | IV.2 | 124~167행 |
 def normalized_transfer_entropy_kde(x: np.ndarray, y: np.ndarray, lag: int = 24) -> float:
     """
     Lag-summary approximation motivated by Eqs. (IV.2)–(IV.4):
@@ -294,6 +296,7 @@ def discover_candidate_edges(
 
     candidates: List[CandidateEdge] = []
     edge_counter = 1
+    #두 검정 중 하나를 통과한 후보 | p_val, te_n, theta_te  [논문] PDF 61쪽(본문 43쪽) | IV.3 | 300~309행 |
     for src, dst, f_stat, p_val, te_n, corr in raw_records:
         if (p_val < granger_p_threshold) or (te_n > theta_te and te_n > 0.0):
             candidates.append(

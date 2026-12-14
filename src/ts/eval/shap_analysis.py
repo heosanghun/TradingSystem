@@ -35,6 +35,7 @@ class ModalitySHAPResult:
         return asdict(self)
 
 
+#별도 KernelSHAP 계산 함수 | compute_modality_kernel_shap  [논문] PDF 93쪽(본문 75쪽) | 계산 방식 | 39~111행 |
 def compute_modality_kernel_shap(
     concat_modalities: np.ndarray,
     fusion_module: CrossModalStateFusion,

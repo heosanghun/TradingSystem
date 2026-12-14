@@ -102,6 +102,7 @@ class SegmentTreePERBuffer:
         self.n_items = 0
         self.tree: _SumMinSegmentTree | None = None
 
+    #절대 TD 오차와 지수 가중 | priorities_alpha  [논문] PDF 55쪽(본문 37쪽) | III.21 | 106~111행 |
     def build_from_td_errors(self, td_errors: np.ndarray) -> None:
         td = np.asarray(td_errors, dtype=np.float64)
         self.n_items = len(td)
@@ -147,6 +148,7 @@ class SegmentTreePERBuffer:
         segment = total / eff_bs
 
         k_arr = np.arange(eff_bs, dtype=np.float64)
+        #표본 확률과 중요도 가중치 | probs, weights  [논문] PDF 55쪽(본문 37쪽) | III.22 | 152~160행 |
         masses = rng.uniform(k_arr * segment, (k_arr + 1.0) * segment)
         indices = np.minimum(self.tree.find_prefixsum_idx_batch(masses), self.n_items - 1)
         p_alpha = np.maximum(self.tree.sum_tree[indices + self.tree.size], 1e-12)

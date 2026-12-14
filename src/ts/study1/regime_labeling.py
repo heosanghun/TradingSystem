@@ -56,6 +56,7 @@ class SMARegimeLabeler:
         self.tau_trend_: float = 0.0
         self.tau_vol_: float = 0.0
 
+    #이동평균 기울기와 변동성 | m_t, sigma_t  [논문] PDF 48쪽(본문 30쪽) | III.13 | 60~69행 |
     def _compute_slope_and_vol(self, close: pd.Series) -> tuple[np.ndarray, np.ndarray]:
         eps = 1e-8
         sma50 = close.rolling(self.sma_window, min_periods=2).mean()
@@ -67,6 +68,7 @@ class SMARegimeLabeler:
         sigma_t = (std20 / (sma20 + eps)).fillna(0.0).to_numpy(dtype=np.float64)
         return m_t, sigma_t
 
+    #훈련 구간 기준 라벨 생성 | labels, is_bull, is_bear  [논문] PDF 48쪽(본문 30쪽) | 분위수 | 72~86행 |
     def fit_label_train_fold(self, train_close: pd.Series) -> np.ndarray:
         m_t, sigma_t = self._compute_slope_and_vol(train_close)
         valid = slice(self.sma_window, len(train_close))
@@ -161,6 +163,7 @@ class TrendScanningLabeler:
             dof = float(max(1, m - 2))
 
             windows = sliding_window_view(log_p[: n_valid + L], m)[:n_valid]
+            #추세 스캐닝 통계량과 라벨 | best_stats, valid_labels  [논문] PDF 52쪽(본문 34쪽) | 비교 라벨 | 167~190행 |
             y_c = windows - np.mean(windows, axis=1, keepdims=True)
             beta1 = (y_c @ x_c) / sxx
             resid = y_c - beta1[:, None] * x_c[None, :]

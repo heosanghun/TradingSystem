@@ -77,6 +77,7 @@ def _build_bar_lob_windows(
                 f"1-minute sub-bar archive starts at {idx_1m[0]}, after 1h bar close {bar_end}."
             )
         pos = min(pos, len(df_1m) - 1)
+        #분봉 기반 대용 특징 창 생성 | win_latest, sub_pos  [논문] PDF 71쪽(본문 53쪽) | 입력 대조 | 81~89행 |
         win_latest, _ = lob_proc.extract_from_subbar_klines(df_1m, pos)
         online_test[t] = win_latest
 
@@ -353,9 +354,11 @@ def main() -> None:
                 seed=42 + fold.fold_id,
                 device=device,
             )
+            #학생 훈련 후 시험 구간 추론 | student, probs_t  [논문] PDF 78쪽(본문 60쪽) | 학습·시험 | 358~363행 |
             student, _ = trainer.fit(pack)
             student.eval()
             with torch.no_grad():
+                #시험 구간에서 학생 정책 확률 산출 | student.act_online, probs_t  [논문] PDF 78쪽(본문 60쪽) | 학생 추론 | 362행 |
                 _, probs_t = student.act_online(te_lob_t)
             oos_probs_by_l3[l3].append(probs_t.cpu().numpy())
 
@@ -402,6 +405,7 @@ def main() -> None:
         res = bt.run_decisions(eval_df, _executed_weights(np.concatenate(oos_probs_by_l3[l3])), phase=2)
         table_6_11[f"{l3:.1f}"] = res.summary.to_dict()
 
+    #실행 비중으로 비용 차감 백테스트 | primary_weights, res_p2  [논문] PDF 90쪽(본문 72쪽) | 운용 대조 | 409~414행 |
     primary_probs = np.concatenate(oos_probs_by_l3[cfg.study3.lambda_reasoning])
     primary_weights = _executed_weights(primary_probs)
     # Action level closest to the executed weight (identical to the action in "gate" mode).
@@ -482,6 +486,7 @@ def main() -> None:
     # Same execution rule as Phase 2, applied in time order over the evaluation period.
     p1_pred_weights = _executed_weights(p1_probs)
 
+    #고정 비용 조건의 평가 호출 | res_p1  [논문] PDF 89쪽(본문 71쪽) | 1단계 평가 | 490행 |
     res_p1 = bt.run_decisions(eval_df, p1_pred_weights, phase=1)
 
     primary_hidden = np.concatenate(oos_hidden_primary_list, axis=0)

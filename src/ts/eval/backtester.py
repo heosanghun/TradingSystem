@@ -74,6 +74,7 @@ class CausalPortfolioBacktester:
         method. Passing such weights straight to `run` credits the decision with the return of
         the bar it has already seen (one-bar look-ahead).
         """
+        #결정 비중을 한 봉 이동 | dec, held  [논문] PDF 86쪽(본문 68쪽) | 시점 정렬 | 78~88행 |
         dec = np.asarray(decision_weights, dtype=np.float64)
         held = np.zeros_like(dec)
         if len(dec) > 1:
@@ -138,6 +139,7 @@ class CausalPortfolioBacktester:
         cur_eq = self.initial_capital
         prev_w = float(initial_prev_weight)
 
+        #비중 변화 비용과 자산가치 갱신 | c_r, n_r, cur_eq  [논문] PDF 87쪽(본문 69쪽) | 손익 집계 | 143~171행 |
         for t in range(n):
             wt = float(w[t])
             dw = abs(wt - prev_w)
@@ -159,6 +161,7 @@ class CausalPortfolioBacktester:
                 )
 
             g_r = wt * float(asset_ret[t])
+            #비용을 빼고 순수익률로 계좌 가치 갱신 | c_r, n_r, cur_eq  [논문] PDF 87쪽(본문 69쪽) | VI.8 관련 | 165~168행 |
             c_r = s_t * dw
             n_r = max(g_r - c_r, -0.9999)  # limited liability protection
 

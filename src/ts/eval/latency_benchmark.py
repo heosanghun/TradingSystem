@@ -132,6 +132,7 @@ def benchmark_student_and_teacher_latency(
             device_name=dev_name,
         )
 
+    #교사와 학생의 평균 지연 비교 | speedup  [논문] PDF 95쪽(본문 77쪽) | 지연 측정 | 136~146행 |
     speedup = (
         teacher_stats.mean_ms / max(student_stats.mean_ms, 1e-6)
         if teacher_stats.mean_ms > 0

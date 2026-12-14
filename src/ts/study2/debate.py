@@ -101,9 +101,11 @@ class GroundedDebateEngine:
           α_risk = σ(β * max_{e ∈ E_neg} w(e) - γ * (1/|E_pos|) Σ_{e ∈ E_pos} w(e))
           W_final = (1 - α_risk) * W_analyst + α_risk * W_risk
         """
+        #위험 가중치와 합의 비중 | alpha_risk, w_final  [논문] PDF 66쪽(본문 48쪽) | IV.6·7 | 105~110행 |
         max_neg = float(np.max(neg_edge_weights)) if len(neg_edge_weights) > 0 else 0.0
         mean_pos = float(np.mean(pos_edge_weights)) if len(pos_edge_weights) > 0 else 0.0
         alpha_risk = _sigmoid(self.beta * max_neg - self.gamma * mean_pos)
+        #분석가와 위험 관리자 의견을 최종 비중으로 결합 | w_final, alpha_risk  [논문] PDF 66쪽(본문 48쪽) | IV.7 | 109행 |
         w_final = float(np.clip((1.0 - alpha_risk) * w_analyst + alpha_risk * w_risk, -1.0, 1.0))
         return alpha_risk, w_final
 
@@ -150,6 +152,7 @@ class GroundedDebateEngine:
         rounds_done = 0
 
         for _round in range(1, self.max_rounds + 1):
+            #분석가와 위험 관리자 발언 검토 | a_valid, retry  [논문] PDF 65쪽(본문 47쪽) | 역할 토론 | 156~243행 |
             rounds_done = _round
 
             # 1. Alpha Analyst turn with citation verification & retry
@@ -248,7 +251,8 @@ class GroundedDebateEngine:
                 break
             prior_rebuttal = f"{rebuttal_decision}: {risk_rationale}"
 
-        # 3. Meta PM Consensus (Eqs. IV.7–IV.8)
+        # 3. Meta PM Consensus (Eqs. IV.6–IV.7)
+        #양·음의 연결 가중치 전달 | pos_w_vals, neg_w_vals  [논문] PDF 66쪽(본문 48쪽) | 합의 호출 | 256~274행 |
         pos_w_vals = [
             hypergraph.simple_edges[eid].weight
             for eid in cited_pos

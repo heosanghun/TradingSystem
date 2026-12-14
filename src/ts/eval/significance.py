@@ -85,6 +85,7 @@ def _newey_west_se(grad: np.ndarray, y_t: np.ndarray, max_lag: int = 24) -> floa
     return float(np.sqrt(lrv / t_len))
 
 
+#순환 블록 부트스트랩 검정 | n_bootstrap, boot_diffs_ann  [논문] PDF 92쪽(본문 74쪽) | 유의성 | 89~151행 |
 def ledoit_wolf_and_block_bootstrap_test(
     returns_proposed: np.ndarray,
     returns_baseline: np.ndarray,

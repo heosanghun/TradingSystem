@@ -75,6 +75,7 @@ class CrisisLossMetrics:
         return asdict(self)
 
 
+#수익률 분포와 정상성 검정 | log_ret, adf_r  [논문] PDF 82쪽(본문 64쪽) | 분포 진단 | 79~131행 |
 def compute_distribution_and_stationarity_stats(
     close_series: pd.Series,
     symbol: str = "BTCUSDT",
@@ -91,6 +92,7 @@ def compute_distribution_and_stationarity_stats(
     log_ret = np.diff(np.log(np.maximum(prices, 1e-12)))
     n = int(len(log_ret))
 
+    #분포 통계·자기상관 검정 | kurt_pearson, adf_r  [논문] PDF 83쪽(본문 65쪽) | VI.1·2 | 96~131행 |
     mean_r = float(np.mean(log_ret))
     std_r = float(np.std(log_ret, ddof=1))
     min_r = float(np.min(log_ret))
@@ -148,6 +150,7 @@ def compute_performance_summary(
     if n == 0:
         return PerformanceSummary(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0)
 
+    #누적 성과·샤프·소르티노·낙폭 | cagr, sharpe, sortino, mdd_pct  [논문] PDF 90쪽(본문 72쪽) | 성과 계산 | 154~180행 |
     v0 = float(eq[0])
     vt = float(eq[-1])
     cum_ret = (vt / max(v0, 1e-12) - 1.0) * 100.0
@@ -156,6 +159,7 @@ def compute_performance_summary(
     ratio_v = max(vt / max(v0, 1e-12), 1e-12)
     cagr = (ratio_v ** (1.0 / years) - 1.0) * 100.0
 
+    #초과수익의 연율화 샤프 지수 | mu_ex, sd_ex, sharpe  [논문] PDF 86쪽(본문 68쪽) | VI.3 | 163~169행 |
     rf_bar = float(risk_free_annual) / float(bars_per_year)
     excess = r - rf_bar
     mu_ex = float(np.mean(excess))
@@ -165,6 +169,7 @@ def compute_performance_summary(
     sharpe = (mu_ex / sd_ex) * sqrt_ann if sd_ex > 1e-12 else 0.0
 
     # Eq. VI.4: Downside deviation over all n observations `sqrt((1/n) Σ min(0, R_p - R_f)^2)`
+    #하방 편차와 최대낙폭 | dd_bar, sortino, mdd_pct  [논문] PDF 87쪽(본문 69쪽) | VI.4·5 | 173~180행 |
     downside_sq = np.minimum(0.0, excess) ** 2
     dd_bar = float(np.sqrt(np.mean(downside_sq)))
     sortino = (mu_ex / dd_bar) * sqrt_ann if dd_bar > 1e-12 else 0.0
@@ -198,6 +203,7 @@ def compute_performance_summary(
     )
 
 
+#기간 손익과 구간 낙폭 | win_mdd  [논문] PDF 92쪽(본문 74쪽) | 위기 구간 | 207~246행 |
 def compute_crisis_window_loss(
     equity_series: pd.Series,
     start_utc: str,

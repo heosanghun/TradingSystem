@@ -81,6 +81,7 @@ class PointInTimeNewsStore:
             df = pd.read_csv(p)
         return cls(df)
 
+    #결정 이전 기사 조회 | query_before  [논문] PDF 46쪽(본문 28쪽) | 시간 필터 | 85~113행 |
     def query_before(
         self,
         decision_time_utc: pd.Timestamp,
@@ -131,6 +132,7 @@ class PointInTimeNewsStore:
           Score = -1 * p_{-1} + 0 * p_0 + 1 * p_{+1} = p_{+1} - p_{-1}
         Returns `(scores, probs)` of shapes `(N,)` and `(N, 3)`.
         """
+        #뉴스 감성 확률과 점수 | probs, scores  [논문] PDF 46쪽(본문 28쪽) | III.7 | 136~143행 |
         z = np.asarray(logits_3d, dtype=np.float64)
         if z.ndim == 1:
             z = z[None, :]
@@ -215,6 +217,7 @@ class PointInTimeNewsStore:
         Causal convention: bar opening at `t` makes its decision at bar close `t + 1h`,
         using only articles with `published_at < bar_decision_time`.
         """
+        #시간별 감성 이동평균 | alpha, ewma_val  [논문] PDF 46쪽(본문 28쪽) | III.8 | 221~254행 |
         alpha = 2.0 / (ewma_span_bars + 1.0)  # N=24 -> 0.08
         n_bars = len(hourly_index)
         out = np.zeros((n_bars, 8), dtype=np.float32)

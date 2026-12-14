@@ -23,6 +23,7 @@ from ts.study1.ppo_expert import ACTION_WEIGHTS, RegimePPOExpert
 from ts.study1.regime_labeling import REGIME_BEAR, REGIME_BULL, REGIME_SIDEWAYS
 
 
+#단순 보유와 단일 PPO | BuyAndHoldBaseline, SinglePPOBaseline  [논문] PDF 88쪽(본문 70쪽) | 비교 모델 | 27~67행 |
 class BuyAndHoldBaseline:
     """Passive benchmark holding `+1.0` BTC exposure throughout the evaluation window."""
 
@@ -104,6 +105,7 @@ class StaticEnsembleBaseline:
             )
         return self
 
+    #고정 비중 앙상블의 확률 평균 | avg_probs  [논문] PDF 89쪽(본문 71쪽) | VI.9 | 109~115행 |
     def predict_weights(self, states: np.ndarray) -> np.ndarray:
         prob_sum = np.zeros((len(states), 5), dtype=np.float64)
         for ag in self.agents:
@@ -113,6 +115,7 @@ class StaticEnsembleBaseline:
         return ACTION_WEIGHTS[actions]
 
 
+#외부 갱신 방식에 대한 구현 명세 | MAMLMetaPPOBaseline  [논문] PDF 89쪽(본문 71쪽) | 비교 구현 | 119~126행 |
 class MAMLMetaPPOBaseline:
     """Reptile-style parameter interpolation with inner PPO adaptation.
 
@@ -162,6 +165,7 @@ class MAMLMetaPPOBaseline:
             adapted_actor_sds = []
             adapted_critic_sds = []
 
+            #작업별 적응 후 매개변수 평균 | mean_task  [논문] PDF 89쪽(본문 71쪽) | VI.10·11 관련 | 169~209행 |
             for r_id in (REGIME_BULL, REGIME_BEAR, REGIME_SIDEWAYS):
                 task_agent = RegimePPOExpert(
                     regime_id=r_id,

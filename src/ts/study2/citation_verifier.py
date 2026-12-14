@@ -126,6 +126,7 @@ class CitationVerifier:
             self.stats.rejection_reasons.append(reason)
         return CitationCheckResult(False, cited, matched, reason, category)
 
+    #연결 식별자와 수치 대조 | cited_ids, cited_te  [논문] PDF 65쪽(본문 47쪽) | 인용 검증 | 130~175행 |
     def verify_agent_rationale(
         self,
         rationale_text: str,
@@ -173,6 +174,7 @@ class CitationVerifier:
 
         return CitationCheckResult(True, cited_ids, matched_ids, "OK")
 
+    #합의문 인용의 일치 건수 | matched, total  [논문] PDF 65쪽(본문 47쪽) | 최종 감사 | 178~194행 |
     def audit_final_consensus(
         self, consensus_text: str, hypergraph: DynamicFinancialHypergraph
     ) -> Tuple[int, int]:
