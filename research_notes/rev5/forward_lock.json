@@ -1,0 +1,23 @@
+{
+  "asset": "BTCUSDT spot",
+  "start_utc": "2026-12-20",
+  "exclusive_end_utc": "2027-12-20",
+  "primary": "Annualized hourly arithmetic Sharpe of fixed rounded P61 minus BH; net of rev3 costs. No fitting. No live trades.",
+  "files": {
+    "C:\\Project\\TradingSystem\\research_notes\\rev5\\forward.py": "3a31f7304eabc2fa40d8668d9b857228c4a2b263a37804f985b7f546be1a30de",
+    "C:\\Project\\TradingSystem\\research_notes\\rev5\\shared.py": "1d70cb5d2a34d0714f579d70a3021e17bf23ba258e6e9a2ae03131877dc06dc6",
+    "C:\\Project\\TradingSystem\\research_notes\\rev5\\plan.json": "73952886865696a4746dbb28245aac430a78e32b8a23b2885599cd9481f14639",
+    "C:\\Project\\TradingSystem\\research_notes\\rev4_audit\\policy.py": "67fc9782a403105d79bd24062856858bc7f978e2bde18c840ae589e2d494fbb5",
+    "C:\\Project\\TradingSystem\\research_notes\\rev4_audit\\base.py": "f626f6203ee57c5e7513ff8ea062258208d3fecd2caccd36d42cd84fd702bb9f",
+    "C:\\workspace\\TradingSystem_rev3\\configs\\rev3.json": "2063960d39ca5b18ab90f47ab9c1864ef32edc16bad56ea8c61e666a161054df",
+    "C:\\workspace\\TradingSystem_rev3\\src\\ts\\eval\\execution.py": "4ca5ca80eeae31e8f96c7f5509b009f5b5616536aecbe22a86d13b3b42d8fbd0",
+    "C:\\workspace\\TradingSystem_rev3\\src\\ts\\eval\\backtester.py": "0cf90395c71b194d204d6207ea58f5f183eea035ef3a89b38ffe34800a3e5660",
+    "C:\\workspace\\TradingSystem_rev3\\src\\ts\\eval\\cost_model.py": "e4b2f731de2a1d39718873d80349b06470b861da50e3829432a2a198e138d3b1",
+    "C:\\workspace\\TradingSystem_rev3\\src\\ts\\eval\\metrics.py": "ec96a160a794172133bd374caf87c3d83badbf1b4d43054afb865999d04d94d0",
+    "C:\\workspace\\TradingSystem_rev3\\src\\ts\\data\\rev3_reconcile.py": "7d8c20f810115642aefaf42d5c25f3214047f6e1d549bd3a674ac837a4984f04",
+    "C:\\workspace\\TradingSystem_rev3\\reports\\01_trade_sequence.json": "1df560cac4e2c29a043989258728aeeb7233c596024da71ac562a775f8ddc1eb",
+    "C:\\Project\\TradingSystem\\data\\cache\\p05_sources\\BTCUSDT_1h.csv": "2d146339549118a51c6e495526ccf8e7d5e1f36834a1f4b2cbd587da8772951b",
+    "C:\\Project\\TradingSystem\\data\\cache\\p01_sources\\confirmed_ohlcv.parquet": "5cdbf5ba3b67942ef73a345a3480bdea4dedbc79bd3496924f783bd471385f06",
+    "C:\\Project\\TradingSystem\\data\\cache\\btcusdt_1h_20200801_20231231.parquet": "063268fe600beab10ba6554dd5bc1e9500b34524a32a7431175c6dc297bff4d0"
+  }
+}

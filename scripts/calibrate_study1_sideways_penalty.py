@@ -25,9 +25,11 @@ from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
+from ts.data.forward_labels import within_split_next_bar
 import pandas as pd
 import torch
 
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.news_fetcher import PointInTimeNewsStore
@@ -51,7 +53,7 @@ SPLITS = (
 def main() -> None:
     parser = argparse.ArgumentParser(description="Select the sideways turnover penalty C inside training fold 1.")
     parser.add_argument("--config", type=str, default=str(DEFAULT_CONFIG_PATH))
-    parser.add_argument("--output", type=str, default=str(PROJECT_ROOT / "runs" / "study1" / "fold1_val_sideways_penalty.json"))
+    parser.add_argument("--output", type=str, default=str(output_root(PROJECT_ROOT) / "study1" / "fold1_val_sideways_penalty.json"))
     parser.add_argument("--preregistered-commit", type=str, default="")
     parser.add_argument("--c-grid", type=str, default="", help="Comma-separated C values (default: the D-17 stage 1 grid).")
     parser.add_argument("--confirm-grid", type=str, default="",
@@ -108,6 +110,7 @@ def main() -> None:
     for split_name, val_start, val_end in SPLITS:
         v0, v1 = pd.Timestamp(val_start), pd.Timestamp(val_end)
         sub_idx = tr_idx[ts_tr < v0]
+        sub_idx = within_split_next_bar(sub_idx, df_all.index)
         val_idx = tr_idx[(ts_tr >= v0) & (ts_tr < v1)]
         assert len(sub_idx) and len(val_idx) and np.max(sub_idx) < np.min(val_idx)
         df_val = df_f1.iloc[val_idx].copy()

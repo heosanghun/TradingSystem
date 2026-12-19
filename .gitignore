@@ -36,3 +36,26 @@ __pycache__/
 /collab/
 /AGENTS.md
 /CLAUDE.md
+
+# Private research inputs, generated outputs and local paper-trading state
+/research_notes/**/results/
+/research_notes/**/public/
+/research_notes/**/scratch/
+/research_notes/**/forward_scratch/
+/research_notes/**/*.log
+/research_notes/**/*.jsonl
+/research_notes/**/status.json
+/research_notes/**/cycle.lock
+/research_notes/**/*.parquet
+/research_notes/**/*.npz
+/research_notes/**/*.zip
+/research_notes/**/*.csv
+!/research_notes/rev18/published.csv
+!/research_notes/rev18_recheck/published.csv
+/research_notes/**/*.md
+!/research_notes/README.md
+/TradingSystem_v2/results/
+/TradingSystem_v2/manuscript/
+/TradingSystem_v2/*.html
+/TradingSystem_v2/*.md
+/reports/

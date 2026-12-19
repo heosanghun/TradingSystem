@@ -18,9 +18,12 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
+from ts.data.forward_labels import within_split_next_bar
+from ts.data.minute_coverage import complete_indices, with_tail
 import pandas as pd
 import torch
 
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.lob_processor import LOBWindowProcessor
@@ -68,7 +71,9 @@ def _build_bar_lob_windows(
         return per_bar_train, online_test, mode_tag
 
     mode_tag = "subbar_1m_microstructure"
+    df_1m = with_tail(df_1m)
     idx_1m = df_1m.index
+    eligible = complete_indices(df_1h.index,idx_1m,lob_proc.seq_len+6*(lob_proc.windows_per_bar-1))
     for t in range(n):
         bar_end = df_1h.index[t] + pd.Timedelta(hours=1)
         pos = int(idx_1m.searchsorted(bar_end, side="left")) - 1
@@ -76,6 +81,11 @@ def _build_bar_lob_windows(
             raise RuntimeError(
                 f"1-minute sub-bar archive starts at {idx_1m[0]}, after 1h bar close {bar_end}."
             )
+        if not eligible[t]:
+            # Keep row alignment. These placeholders are never training samples.
+            online_test[t].fill(0)
+            per_bar_train.append([])
+            continue
         pos = min(pos, len(df_1m) - 1)
         #분봉 기반 대용 특징 창 생성 | win_latest, sub_pos  [논문] PDF 71쪽(본문 53쪽) | 입력 대조 | 81~89행 |
         win_latest, _ = lob_proc.extract_from_subbar_klines(df_1m, pos)
@@ -202,7 +212,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Study 3 Distillation and Lambda_3 Sensitivity.")
     parser.add_argument("--config", type=str, default=str(DEFAULT_CONFIG_PATH))
     parser.add_argument("--epochs", type=int, default=None)
-    parser.add_argument("--study2-dir", type=str, default=str(PROJECT_ROOT / "runs" / "study2"))
+    parser.add_argument("--study2-dir", type=str, default=str(output_root(PROJECT_ROOT) / "study2"))
     parser.add_argument("--no-fetch-1m", action="store_true", help="Load 1m klines strictly from local cache without network calls.")
     parser.add_argument(
         "--allow-test-fallbacks",
@@ -214,12 +224,21 @@ def main() -> None:
     if args.allow_test_fallbacks:
         os.environ[SMOKE_ENV_VAR] = "1"
 
+    # Fail before any data fetch when mandatory teacher inputs are missing.
+    if not args.allow_test_fallbacks:
+        required = ("teacher_signals.npz", "consensus_texts.json", "metrics.json")
+        missing = [f for f in required if not (Path(args.study2_dir) / f).is_file()]
+        if missing:
+            raise FileNotFoundError(
+                f"Study 3 requires completed Study 2 teacher artifacts; missing: {', '.join(missing)}"
+            )
+
     cfg = SystemConfig.from_json(args.config)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cache_dir = PROJECT_ROOT / "data" / "cache"
-    out_dir = PROJECT_ROOT / "runs" / "study3"
+    out_dir = output_root(PROJECT_ROOT) / "study3"
     out_dir.mkdir(parents=True, exist_ok=True)
-    log_path = "runs/study3/metrics.json"
+    log_path = (out_dir / "metrics.json").relative_to(PROJECT_ROOT).as_posix()
     script_rel = "scripts/run_study3.py"
 
     binance = BinanceDataFetcher(cache_dir=cache_dir)
@@ -293,6 +312,7 @@ def main() -> None:
         device=device,
     )
 
+    usable = np.array([bool(w) for w in per_bar_train_wins])
     closes = df_all["close"].to_numpy(dtype=np.float64)
     next_ret_all = np.zeros(len(df_all), dtype=np.float64)
     next_ret_all[:-1] = (closes[1:] / np.maximum(closes[:-1], 1e-8)) - 1.0
@@ -321,11 +341,12 @@ def main() -> None:
     prop_5_1_checks: List[Dict[str, float]] = []
 
     for fold in folds:
-        tr_idx = fold.train_indices
+        tr_idx = within_split_next_bar(fold.train_indices, df_all.index)
         te_idx = fold.test_indices
         oos_indices_list.append(te_idx)
 
         pack = build_aligned_distillation_dataset(
+            source_rows=tr_idx,
             per_bar_lob_windows=[per_bar_train_wins[i] for i in tr_idx],
             w_final_per_bar=w_final_full[tr_idx],
             consensus_texts_per_bar=[consensus_full[i] for i in tr_idx],
@@ -360,7 +381,9 @@ def main() -> None:
             with torch.no_grad():
                 #시험 구간에서 학생 정책 확률 산출 | student.act_online, probs_t  [논문] PDF 78쪽(본문 60쪽) | 학생 추론 | 362행 |
                 _, probs_t = student.act_online(te_lob_t)
-            oos_probs_by_l3[l3].append(probs_t.cpu().numpy())
+            probabilities = probs_t.cpu().numpy().copy()
+            probabilities[~usable[te_idx]] = (ACTION_WEIGHTS == 0).astype(float)
+            oos_probs_by_l3[l3].append(probabilities)
 
             if abs(l3 - cfg.study3.lambda_reasoning) < 1e-6:
                 student.eval()
@@ -450,7 +473,9 @@ def main() -> None:
     p1_costs_all = compute_phase1_cost_rates(len(df_all), fee_rate=cfg.evaluation.phase1_fixed_fee_rate)
 
     for split_i, (p1_tr, p1_te) in enumerate(p1_splits):
+        p1_tr = within_split_next_bar(p1_tr, df_all.index)
         p1_pack = build_aligned_distillation_dataset(
+            source_rows=p1_tr,
             per_bar_lob_windows=[per_bar_train_wins[i] for i in p1_tr],
             w_final_per_bar=w_final_full[p1_tr],
             consensus_texts_per_bar=[consensus_full[i] for i in p1_tr],
@@ -480,6 +505,7 @@ def main() -> None:
         with torch.no_grad():
             _, probs_p1 = s_p1.act_online(torch.as_tensor(online_wins_all[p1_te], dtype=torch.float32, device=device))
         probs_p1_np = probs_p1.cpu().numpy()
+        probs_p1_np[~usable[p1_te]] = (ACTION_WEIGHTS == 0).astype(float)
         for k_pos, g_idx in enumerate(p1_te):
             p1_probs[idx_to_local[int(g_idx)]] = probs_p1_np[k_pos]
 
@@ -510,6 +536,7 @@ def main() -> None:
     payload = {
         "config_sha256": cfg.config_sha256,
         "lob_input_mode": lob_mode,
+        "missing_proxy_oos_bars": int((~usable[cat_te_idx]).sum()),
         "action_confidence_threshold": action_theta,
         "action_smoothing_span": action_span,
         "task_objective": task_objective,

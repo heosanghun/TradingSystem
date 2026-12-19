@@ -17,8 +17,10 @@ from ts.baselines.models import (
     SinglePPOBaseline,
     StaticEnsembleBaseline,
 )
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
+from ts.data.forward_labels import within_split_next_bar
 from ts.eval.backtester import CausalPortfolioBacktester
 from ts.eval.cost_model import compute_phase1_cost_rates, compute_phase2_bar_base_cost_rates
 from ts.eval.metrics import compute_crisis_window_loss
@@ -42,9 +44,9 @@ def main() -> None:
         args.ppo_rollouts = default_rollouts
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cache_dir = PROJECT_ROOT / "data" / "cache"
-    out_dir = PROJECT_ROOT / "runs" / "baselines"
+    out_dir = output_root(PROJECT_ROOT) / "baselines"
     out_dir.mkdir(parents=True, exist_ok=True)
-    log_path = "runs/baselines/metrics.json"
+    log_path = (out_dir / "metrics.json").relative_to(PROJECT_ROOT).as_posix()
     script_rel = "scripts/run_baselines_and_eval.py"
 
     binance = BinanceDataFetcher(cache_dir=cache_dir)
@@ -60,6 +62,8 @@ def main() -> None:
     closes = df_all["close"].to_numpy(dtype=np.float64)
     next_ret_all = np.zeros(len(df_all), dtype=np.float64)
     next_ret_all[:-1] = (closes[1:] / np.maximum(closes[:-1], 1e-8)) - 1.0
+    gap_rows = np.flatnonzero(np.diff(df_all.index.as_unit("ns").asi8) != pd.Timedelta(hours=1).value)
+    next_ret_all[gap_rows] = np.nan
 
     p1_costs_all = compute_phase1_cost_rates(len(df_all), fee_rate=cfg.evaluation.phase1_fixed_fee_rate)
     p2_costs_all = compute_phase2_bar_base_cost_rates(
@@ -86,7 +90,7 @@ def main() -> None:
     state_dim = tech_all.shape[1]
 
     for fold in folds:
-        tr_idx = fold.train_indices
+        tr_idx = within_split_next_bar(fold.train_indices, df_all.index)
         te_idx = fold.test_indices
         p2_idx_list.append(te_idx)
 
@@ -131,6 +135,7 @@ def main() -> None:
     p1_maml_w = np.zeros(len(cat_te_idx), dtype=np.float64)
 
     for sp_i, (p1_tr, p1_te) in enumerate(p1_splits):
+        p1_tr = within_split_next_bar(p1_tr, df_all.index)
         sma_labels = SMARegimeLabeler().fit_label_train_fold(df_all["close"].iloc[p1_tr])
         s_p1 = SinglePPOBaseline(state_dim=state_dim, seed=10 + sp_i, device=device).fit(
             tech_all[p1_tr], next_ret_all[p1_tr], p1_costs_all[p1_tr], rollouts=args.ppo_rollouts
@@ -167,7 +172,7 @@ def main() -> None:
 
     # Ledoit-Wolf + Circular Block Bootstrap (5,000 reps, block=24) if Study 3 OOS returns exist
     sig_results = {}
-    s3_npz_path = PROJECT_ROOT / "runs" / "study3" / "student_oos_predictions.npz"
+    s3_npz_path = output_root(PROJECT_ROOT) / "study3" / "student_oos_predictions.npz"
     if s3_npz_path.exists():
         s3_npz = np.load(s3_npz_path)
         prop_ret = s3_npz["phase2_net_returns"]

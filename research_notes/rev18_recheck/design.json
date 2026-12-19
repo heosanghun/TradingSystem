@@ -1,0 +1,30 @@
+{
+  "revision": 18,
+  "status": "Historical diagnostic using previously inspected periods. No live trades or prospective claims.",
+  "periods": [
+    "paper",
+    "check",
+    "extra"
+  ],
+  "costs": [
+    "standard",
+    "stress"
+  ],
+  "factors": [
+    "A upper risk: 0=neutral, 1=S2/S3, 2=S0",
+    "B parent: 0=archive, 1=Rev12 direct",
+    "C final trim: 0=none, 1=Rev17 KD, 2=Rev17 direct",
+    "D execution hedge: 0=none, 1=Rev17 early"
+  ],
+  "strategy": "Rev17 primary frozen. Recalculate parent and shadow policy, vary only realized hedge in D. Core 16 combinations; all 36 incl controls. No parameter picks. 0000 is mechanical P61 daily/rolling blend; 1111 must match archived primary.",
+  "attribution": "Exact permutation average of four switches on terminal return and 5 metrics. Audit all 24 paths. Additional contrasts to replace student losses; effects conditional on fixed trained weights and observed market. Cost difference includes lag & capacity. Same time/capital.",
+  "inference": "Paired circular daily blocks length 30, sensitivity 7/60, 10000 draws, 95% percentile; two-sided centered test Holm over 6 contrasts x 2 cost x 3 periods at each length. Report all. Periods reset. Reuse prevents confirmation.",
+  "comparisons": [
+    "1111-0000",
+    "1111-0111",
+    "1111-1101",
+    "1111-1110",
+    "1111-2121",
+    "1111-2111"
+  ]
+}

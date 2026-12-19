@@ -1,0 +1,6 @@
+{
+  "status": "Retrospective analysis only; rev7 was tuned on both periods; no model promotion on these data.",
+  "selection": "2018-05-01 through 2021-09-30. Rank eight long-only cash-period signals by net log return minus largest positive log gain minus downside L2, at least ten entries. Use a fixed 25% cap, 16bp cost per side, one-hour fill delay. If the score is nonpositive the sleeve is diagnostic only.",
+  "primary": "Same 2021-10..2023-12 evaluation. Compare net return after removing best rolling 90 days and largest entry, MDD, Sharpe. Advancement requires positive prior score, improved 90-day omission result under all costs, paper 5/5 under all costs and no worse extension Sharpe and MDD at base cost.",
+  "secondary": "Frozen rev7 and enhanced overlay, models S0 task, S1 policy, S2 latent, S3 joint, S4 shuffled latent, no network. Compare S3 vs S0 and S4 with paired 30-day circular blocks (5000 draws). No positive claim if intervals cross zero. No treatment selection from these tests."
+}

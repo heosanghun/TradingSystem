@@ -1,0 +1,21 @@
+{
+  "start": "2027-01-01T00:00:00+00:00",
+  "end_exclusive": "2028-01-01T00:00:00+00:00",
+  "status": "Proposed internal one-year offline evaluation. Not registered externally. No live orders. Local clock only.",
+  "primary": "Original rev7 S3 vs S0 and shuffled S4. Standard fees all year, 3bp slippage. Require both lower 95% paired block-bootstrap Sharpe differences >0 and no worse drawdown. Other contrasts exploratory. Hybrid secondary versus S3.",
+  "input": "Local monthly NPZ per rev7/market. Verify provenance and calendar-month mapping independently. No model refresh, fold 9.",
+  "files": {
+    "holdout.py": "ecb4a52a94ff562efb8db8d4de5dc1931ac600d47af9ee11ca9ae42ab03560cb",
+    "common8.py": "fa9e87fe56e5a112b4cace095471370764d91ea929c9216f611c60bdea8450bc",
+    "hybrid.py": "70ff774057c3bd954e9cf74e9e995e683824ba4019ab24a2df7153d33a268cb8",
+    "evaluate8.py": "484071d7adca67569e710e5279465d408ab908d3acb6781db4d1e2b6dcb86982",
+    "overlay.py": "2c332efb990aa56fbef704d4d74130f458ba6238865942db8a06611b69c4555c",
+    "uncertainty.py": "ee0eaf11eee1023a35376a71d9927da128d3fe3caca5739ffda8fb9316a5cd9f",
+    "infer8.py": "c3c6f417f0efbd45996bf57f534507518a705eb8cd2133ac49ffd97b1a8d84b7",
+    "results/inference.json": "0b605f6001a4da39cb36e46ea91665a90c203ab11fa173951a8e929e3c1ae27f",
+    "results/selection.json": "f3e8df7af5d69249a3a7f3838f11b34f20f5dcf46d3859dea171e1efd5aae671",
+    "design.json": "54d6fe8a238767d309ad2c32c9201989d86abb6901418263d447315723c92524",
+    "../rev7/candidate.json": "33bffa739c04224dc0e8177a3eddecc7b9f342b659e2c5e693395a6648d498f4",
+    "../rev7/verify.py": "08dfb4720a7bcaaa5c9f8d88bea783a084a4c0711215bc878b6b23724653b3e7"
+  }
+}

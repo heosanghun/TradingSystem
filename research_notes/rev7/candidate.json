@@ -1,0 +1,21 @@
+{
+  "name": "P61 + half-strength S3",
+  "selection": "Exploratory 119 configurations incl. reference. Observed through July 2024. Do not infer prospective performance.",
+  "rules": "UTC daily P61/S3 and rolling 12-of-24, 50/50; apply half S3 attenuation, hold within 5pp except zero. No leverage.",
+  "files": {
+    "candidate.py": "85dd790e720f51e5f6029d923c31c37fb173ace9e3b3feed6245ba0f6b0bd66e",
+    "tempered.py": "5fc552dba76a7e9005ccfcf6ee5a5fed9cf26c827c01b0735d95f8ae6ab788d9",
+    "mix.py": "70465e8a9dc7d8effcbf076fd66dfec304cf6e1c80720703c1f123713101b045",
+    "clocks.py": "e9882088b1c49b393ce21605cfa56bf208dde70a5c5639304086573054104b42",
+    "inputs.py": "1f8cf664070198af1c715efcd3140df6fcde4e9d46731e60d16d8edf1bf5670b",
+    "engine.py": "b4c0a66f5dfd2898a4d420eb2b990bd5591ee3938b04e280fdd3f1180afcd23c",
+    "policy7.py": "221462b5908d247f82fe98d5477677b0fd128cdc524225dab5cd417cde696743",
+    "spec.json": "b0a4c3aaf97d23897a886c4108743348a45d3df8c160217272659b6c25e51d13",
+    "../rev4_audit/policy.py": "67fc9782a403105d79bd24062856858bc7f978e2bde18c840ae589e2d494fbb5",
+    "../rev4_audit/base.py": "f626f6203ee57c5e7513ff8ea062258208d3fecd2caccd36d42cd84fd702bb9f",
+    "../rev5/shared.py": "1d70cb5d2a34d0714f579d70a3021e17bf23ba258e6e9a2ae03131877dc06dc6",
+    "results/inputs.json": "0d849264bf5bc07ba5ec7e815a39e3b2c54bf9a5dd5689a5a0fa38da90c06adb",
+    "results/half.csv": "b12f13852c474eaa11ad347fedf1a5ffd9865dd56fd9e854f65b1bf3c01080e1"
+  },
+  "historical_predictions": "c25ded41e378d334e2f1556a015fb77a1319811a33a1f73f9d24983eabca745a"
+}

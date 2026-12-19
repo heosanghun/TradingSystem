@@ -20,9 +20,11 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 import numpy as np
+from ts.data.forward_labels import training_positions
 import pandas as pd
 import torch
 
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.news_fetcher import PointInTimeNewsStore
@@ -60,6 +62,8 @@ class _FoldBranchOutput:
 def _run_study1_fold_branch(
     *,
     fold: WalkForwardFold,
+    reward_pos: np.ndarray,
+    warm: slice,
     tr_labels: np.ndarray,
     charts_all: np.ndarray,
     tech_all: np.ndarray,
@@ -153,10 +157,11 @@ def _run_study1_fold_branch(
     )
     #횡보장 벌점 설정을 학습에 전달 | sideways_turnover_penalty  [논문] PDF 54쪽(본문 36쪽) | 실행 인수 | 155~165행 |
     ens.train_all_pools(
-        train_states=tr_states,
-        train_regimes=tr_pred_regimes,
-        next_bar_returns=next_ret_all[tr_idx],
-        cost_rates=base_costs_all[tr_idx],
+        train_states=tr_states[reward_pos],
+        source_rows=tr_idx[reward_pos],
+        train_regimes=tr_pred_regimes[reward_pos],
+        next_bar_returns=next_ret_all[tr_idx[reward_pos]],
+        cost_rates=base_costs_all[tr_idx[reward_pos]],
         total_rollouts=ppo_rollouts,
         sideways_turnover_penalty=cfg.study1_ppo.sideways_turnover_penalty,
         log_dir=log_dir,
@@ -172,9 +177,9 @@ def _run_study1_fold_branch(
         one_way_cost_rates=base_costs_all[te_idx],
         temperature=cfg.study1_ppo.ensemble_temperature,
         num_experts_subset=eval_experts_subset,
-        warmup_states=tr_states,
-        warmup_returns=next_ret_all[tr_idx],
-        warmup_costs=base_costs_all[tr_idx],
+        warmup_states=tr_states[warm],
+        warmup_returns=next_ret_all[tr_idx[warm]],
+        warmup_costs=base_costs_all[tr_idx[warm]],
         initial_action=prev_initial_action,
     )
     assert ens.last_rollout_expert_weights_ is not None
@@ -232,13 +237,13 @@ def main() -> None:
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cache_dir = PROJECT_ROOT / "data" / "cache"
-    out_dir = PROJECT_ROOT / "runs" / "study1"
+    out_dir = output_root(PROJECT_ROOT) / "study1"
     if args.repeat_tag:
         out_dir = out_dir / args.repeat_tag
     training_logs_dir = out_dir / "training_logs"
     out_dir.mkdir(parents=True, exist_ok=True)
     training_logs_dir.mkdir(parents=True, exist_ok=True)
-    log_path = "runs/study1/" + (args.repeat_tag + "/" if args.repeat_tag else "") + "metrics.json"
+    log_path = (out_dir / "metrics.json").relative_to(PROJECT_ROOT).as_posix()
     script_rel = "scripts/run_study1.py"
 
     binance = BinanceDataFetcher(cache_dir=cache_dir)
@@ -287,6 +292,8 @@ def main() -> None:
     #다음 봉 종가 수익률 | next_ret_all  [논문] PDF 53쪽(본문 35쪽) | 입력 시점 | 288~289행 |
     next_ret_all = np.zeros(len(df_all), dtype=np.float64)
     next_ret_all[:-1] = (closes[1:] / np.maximum(closes[:-1], 1e-8)) - 1.0
+    gap_rows = np.flatnonzero(np.diff(df_all.index.as_unit("ns").asi8) != pd.Timedelta(hours=1).value)
+    next_ret_all[gap_rows] = np.nan
     base_costs_all = compute_phase2_bar_base_cost_rates(
         df_all,
         fee_rate=cfg.evaluation.phase2_fee_rate,
@@ -340,6 +347,7 @@ def main() -> None:
             f"Test [{fold.test_start.date()}..{fold.test_end.date()}]"
         )
         tr_idx = fold.train_indices
+        reward_pos, warm = training_positions(tr_idx, df_all.index)
         te_idx = fold.test_indices
 
         #연구 1에서 선택한 추세 스캐닝 라벨 | TrendScanningLabeler, tr_labels  [논문] PDF 48쪽(본문 30쪽) | 실제 호출 | 346~354행 |
@@ -357,7 +365,7 @@ def main() -> None:
 
         # Primary Multimodal Branch (Variant D, K_max = 7 trained once for sensitivity sweeps)
         branch_d = _run_study1_fold_branch(
-            fold=fold,
+            fold=fold, reward_pos=reward_pos, warm=warm,
             tr_labels=tr_labels,
             charts_all=charts_all,
             tech_all=tech_all,
@@ -382,10 +390,13 @@ def main() -> None:
         prev_last_action_d = branch_d.next_initial_action
 
         if fold.fold_id == 1:
+            # Retain every teacher timestamp, but never feed a held-out return.
+            fold_rewards = np.zeros(len(tr_idx))
+            fold_rewards[reward_pos] = next_ret_all[tr_idx[reward_pos]]
             tr_probs_d, _, _ = branch_d.ensemble.rollout_causal_policy(
                 states=branch_d.tr_states,
                 active_regimes=branch_d.tr_pred_regimes,
-                bar_asset_returns=next_ret_all[tr_idx],
+                bar_asset_returns=fold_rewards,
                 one_way_cost_rates=base_costs_all[tr_idx],
                 temperature=cfg.study1_ppo.ensemble_temperature,
                 num_experts_subset=cfg.study1_ppo.experts_per_regime,
@@ -426,9 +437,9 @@ def main() -> None:
             one_way_cost_rates=base_costs_all[te_idx],
             temperature="static_1_over_N",
             num_experts_subset=cfg.study1_ppo.experts_per_regime,
-            warmup_states=branch_d.tr_states,
-            warmup_returns=next_ret_all[tr_idx],
-            warmup_costs=base_costs_all[tr_idx],
+            warmup_states=branch_d.tr_states[warm],
+            warmup_returns=next_ret_all[tr_idx[warm]],
+            warmup_costs=base_costs_all[tr_idx[warm]],
             initial_action=prev_last_action_b,
         )
         prev_last_action_b = int(branch_d.ensemble.last_final_action_)
@@ -441,9 +452,9 @@ def main() -> None:
             one_way_cost_rates=base_costs_all[te_idx],
             temperature=cfg.study1_ppo.ensemble_temperature,
             num_experts_subset=1,
-            warmup_states=branch_d.tr_states,
-            warmup_returns=next_ret_all[tr_idx],
-            warmup_costs=base_costs_all[tr_idx],
+            warmup_states=branch_d.tr_states[warm],
+            warmup_returns=next_ret_all[tr_idx[warm]],
+            warmup_costs=base_costs_all[tr_idx[warm]],
             initial_action=prev_last_action_c,
         )
         prev_last_action_c = int(branch_d.ensemble.last_final_action_)
@@ -452,7 +463,7 @@ def main() -> None:
         # Variant A: Identical Study 1 pipeline (XGBoost regime gate + 3-regime K=5 dynamic ensemble),
         # differing from Variant D only in `modality_mode`.
         branch_a = _run_study1_fold_branch(
-            fold=fold,
+            fold=fold, reward_pos=reward_pos, warm=warm,
             tr_labels=tr_labels,
             charts_all=charts_all,
             tech_all=tech_all,
@@ -491,9 +502,9 @@ def main() -> None:
                 one_way_cost_rates=base_costs_all[te_idx],
                 temperature=t_val,
                 num_experts_subset=cfg.study1_ppo.experts_per_regime,
-                warmup_states=branch_d.tr_states,
-                warmup_returns=next_ret_all[tr_idx],
-                warmup_costs=base_costs_all[tr_idx],
+                warmup_states=branch_d.tr_states[warm],
+                warmup_returns=next_ret_all[tr_idx[warm]],
+                warmup_costs=base_costs_all[tr_idx[warm]],
                 initial_action=prev_last_action_temp[tk],
             )
             prev_last_action_temp[tk] = int(branch_d.ensemble.last_final_action_)
@@ -508,9 +519,9 @@ def main() -> None:
                 one_way_cost_rates=base_costs_all[te_idx],
                 temperature=cfg.study1_ppo.ensemble_temperature,
                 num_experts_subset=k_val,
-                warmup_states=branch_d.tr_states,
-                warmup_returns=next_ret_all[tr_idx],
-                warmup_costs=base_costs_all[tr_idx],
+                warmup_states=branch_d.tr_states[warm],
+                warmup_returns=next_ret_all[tr_idx[warm]],
+                warmup_costs=base_costs_all[tr_idx[warm]],
                 initial_action=prev_last_action_k[k_val],
             )
             prev_last_action_k[k_val] = int(branch_d.ensemble.last_final_action_)

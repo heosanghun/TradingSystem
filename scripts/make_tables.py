@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from ts.config import output_root
 from ts.config import PROJECT_ROOT
 from ts.ledger import DEFAULT_LEDGER_PATH, NumberLedger
 
@@ -297,12 +298,16 @@ def compile_markdown_tables(ledger_rows: Dict[str, Dict[str, str]]) -> Tuple[str
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compile Chapter VI tables from ledger/numbers.csv.")
     parser.add_argument("--ledger", type=str, default=str(DEFAULT_LEDGER_PATH))
-    parser.add_argument("--out-dir", type=str, default=str(PROJECT_ROOT / "runs" / "tables"))
+    parser.add_argument("--out-dir", type=str, default=str(output_root(PROJECT_ROOT) / "tables"))
     args = parser.parse_args()
 
     ledger = NumberLedger(args.ledger)
     rows = ledger.read_all()
+    if not rows:
+        raise ValueError("Empty measurement ledger")
     md_text, audit = compile_markdown_tables(rows)
+    if Path(args.ledger).name == "provisional.csv":
+        md_text = "# 임시 실험 · 논문 수치로 사용 금지\n\n" + md_text.replace("ledger/numbers.csv","ledger/provisional.csv")
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

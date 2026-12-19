@@ -8,6 +8,7 @@ are touched or modified.
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -15,6 +16,17 @@ from typing import Any, Dict, List, Tuple, Union
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+def output_root(project_root=PROJECT_ROOT):
+    tag = os.environ.get("TS_RUN_ID", "")
+    if not tag:
+        return project_root / "runs"
+    if not tag.isascii() or not tag.replace("-", "").replace("_", "").isalnum():
+        raise ValueError("Invalid TS_RUN_ID")
+    return project_root / "runs" / "experiments" / tag
+
+
+RUN_ROOT = output_root()
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "appendix_a_config.json"
 
 
@@ -237,3 +249,27 @@ class SystemConfig:
             evaluation=EvaluationConfig(**eval_d),
             config_sha256=digest,
         )
+
+
+def load_rev3(path=PROJECT_ROOT / "configs/rev3.json"):
+    """Single source of truth. Return raw settings and the preserved study-1 dataclasses."""
+    path = Path(path)
+    data = json.loads(path.read_text(encoding="utf8"))
+    if data["version"] != 3 or len(set(data["assets"])) != 49 or data["assets"][0] != "BTCUSDT":
+        raise ValueError("rev3 needs 49 distinct assets with BTC first")
+    if not data["trading"]["allow_short"]:
+        data["trading"]["actions"] = [0., .25, .5, .75, 1.]
+    if data["study2"]["labels"]["horizon"] > data["split"]["embargo_bars"]:
+        raise ValueError("insufficient purge")
+    if data["study2"]["combine"]["mode"] not in ("fixed","learned"):
+        raise ValueError("unknown combination")
+    if data["news"]["mode"] not in ("embedding", "sentiment3"):
+        raise ValueError("unsupported news mode")
+    if data["study3"]["input"]["source"] not in ("seconds","seconds+lob"):
+        raise ValueError("unknown input mode")
+    if data["seconds"]["source"] not in ("binance_vision","spot_trades"):
+        raise ValueError("unknown seconds source")
+    if data["split"]["trend_embargo"] < data["study1_encoders"]["trend_scan_max_horizon"]:
+        raise ValueError("trend labels cross the boundary")
+    data["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return data, SystemConfig.from_json(path)

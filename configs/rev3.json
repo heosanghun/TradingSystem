@@ -1,0 +1,316 @@
+{
+  "version": 3,
+  "period": {
+    "warmup_start": "2020-08-01",
+    "first_train_start": "2020-10-01",
+    "eval_start": "2021-10-01",
+    "end_exclusive": "2024-01-01",
+    "bar": "1h"
+  },
+  "split": {
+    "train": 10,
+    "val": 2,
+    "test": 3,
+    "step": 3,
+    "folds": 9,
+    "embargo_bars": 24,
+    "trend_embargo": 120
+  },
+  "assets": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "DOGEUSDT",
+    "LTCUSDT",
+    "LINKUSDT",
+    "ATOMUSDT",
+    "TRXUSDT",
+    "ETCUSDT",
+    "XLMUSDT",
+    "EOSUSDT",
+    "BCHUSDT",
+    "EURUSDT",
+    "GBPUSDT",
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "EFA",
+    "EEM",
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLY",
+    "XLP",
+    "XLI",
+    "XLB",
+    "XLU",
+    "XLRE",
+    "XLC",
+    "SMH",
+    "KRE",
+    "ARKK",
+    "TLT",
+    "IEF",
+    "SHY",
+    "TIP",
+    "HYG",
+    "LQD",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG",
+    "DBC",
+    "UUP",
+    "VIXY"
+  ],
+  "trading": {
+    "allow_short": true,
+    "actions": [
+      -1,
+      -0.5,
+      0,
+      0.5,
+      1
+    ],
+    "capital": 1000000
+  },
+  "cost": {
+    "fee": 0.0005,
+    "kappa": 0.1,
+    "eta": 0.05,
+    "impact_cap": 0.02,
+    "atr": 14
+  },
+  "exec": {
+    "band": [
+      0,
+      0.25,
+      0.5
+    ]
+  },
+  "news": {
+    "model": "ProsusAI/finbert",
+    "mode": "embedding",
+    "ewma_span": 24,
+    "proj": 32,
+    "batch": 64,
+    "finbert_snapshot": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031"
+  },
+  "study1": {
+    "seeds": [
+      0
+    ],
+    "pretrain_epochs": 4,
+    "modes": {
+      "1A": "multimodal",
+      "1B": "concat",
+      "1C": "visual_tech_no_senti"
+    }
+  },
+  "study2": {
+    "edge_rule": "and_top5",
+    "hypergraph": {
+      "window_bars": 1440,
+      "update": "daily",
+      "granger_lag": 24,
+      "closed_lag": 8,
+      "granger_fdr": 0.05,
+      "te_top": 0.1,
+      "top_in": 5,
+      "min_common_bars": 200,
+      "max_clusters": 20,
+      "self_loop": 0.05,
+      "n_init": 5,
+      "seed": 42
+    },
+    "model": {
+      "node_features": 6,
+      "hg_dims": [
+        32,
+        64
+      ],
+      "news_dim": 32,
+      "hidden": 128,
+      "dropout": 0.3
+    },
+    "labels": {
+      "horizon": 24,
+      "flat_quantile": 0.3333333333333333,
+      "risk_quantile": 0.9
+    },
+    "train": {
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch": 256,
+      "max_epochs": 50,
+      "patience": 5,
+      "lambda_risk": [
+        0.5,
+        1,
+        2
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "combine": {
+      "mode": "fixed",
+      "kappa_r": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    "variants": [
+      "HGNN",
+      "XGBoost",
+      "MLP",
+      "random",
+      "no_news",
+      "uniform"
+    ]
+  },
+  "study3": {
+    "input": {
+      "source": "seconds",
+      "window": 100,
+      "channels": 6,
+      "windows_per_bar": 10,
+      "stride_sec": 360
+    },
+    "model": {
+      "conv": [
+        64,
+        128
+      ],
+      "kernel": 3,
+      "hidden": 128,
+      "proj": [
+        256,
+        128
+      ]
+    },
+    "loss": {
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ],
+      "label_smooth": 0.05,
+      "lambda3_grid": [
+        0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ]
+    },
+    "train": {
+      "lr": 0.0003,
+      "epochs": 50,
+      "batch": 256,
+      "grad_clip": 0.5,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "eval": {
+    "llm_reference_row": false,
+    "bootstrap": 5000,
+    "block_size": 24,
+    "latency": 10000,
+    "baseline_rollouts": 8,
+    "meta_iterations": 6,
+    "inner_rollouts": 2
+  },
+  "seconds": {
+    "source": "binance_vision",
+    "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1s/"
+  },
+  "device": "auto",
+  "study1_ppo": {
+    "action_dim": 5,
+    "target_weights": [
+      -1.0,
+      -0.5,
+      0.0,
+      0.5,
+      1.0
+    ],
+    "decision_interval_hours": 1,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_eps": 0.2,
+    "lr_actor": 0.0003,
+    "lr_critic": 0.001,
+    "entropy_coef": 0.01,
+    "value_coef": 0.5,
+    "minibatch_size": 1024,
+    "rollout_steps": 2048,
+    "default_rollouts_per_fold": 64,
+    "ppo_epochs": 4,
+    "per_alpha": 0.6,
+    "per_beta_start": 0.4,
+    "per_beta_end": 1.0,
+    "per_eps": 1e-06,
+    "bear_sortino_window_bars": 24,
+    "bear_dd_floor": 0.0001,
+    "bear_cost_penalty": 1.0,
+    "sideways_turnover_penalty": 0.05,
+    "rolling_sharpe_window_bars": 720,
+    "ensemble_temperature": 10.0,
+    "experts_per_regime": 5,
+    "max_experts_per_regime_for_sensitivity": 7,
+    "hidden_dims": [
+      128,
+      64
+    ],
+    "include_prev_weight": true,
+    "respect_segment_boundaries": true
+  },
+  "study1_encoders": {
+    "candlestick_window_bars": 60,
+    "image_size": [
+      224,
+      224
+    ],
+    "cnn_backbone": "resnet18_cbam",
+    "cbam_reduction": 16,
+    "cbam_spatial_kernel": 7,
+    "d_visual": 128,
+    "d_tech": 64,
+    "tech_zscore_window": 120,
+    "sentiment_model": "ProsusAI/finbert",
+    "d_senti": 32,
+    "senti_ewma_span_bars": 24,
+    "senti_ewma_alpha": 0.08,
+    "cross_attn_dim": 128,
+    "sma_slope_window": 50,
+    "rel_vol_window": 20,
+    "trend_quantile": 0.6,
+    "vol_quantile": 0.75,
+    "trend_scan_min_horizon": 24,
+    "trend_scan_max_horizon": 120,
+    "trend_scan_t_threshold": 2.0,
+    "trend_scan_use_quantile": true,
+    "trend_scan_unit_root_scale": false,
+    "regime_switch_threshold": 0.6,
+    "regime_confirm_bars": 24,
+    "xgb_balance_classes": false,
+    "xgb_n_estimators": 300,
+    "xgb_max_depth": 6,
+    "xgb_learning_rate": 0.05
+  }
+}

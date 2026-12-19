@@ -1,0 +1,44 @@
+{
+  "reference": "P61 gate plus 25% annualized volatility budget rounded to 50% increments, with original S3 risk multiplier",
+  "goal": {
+    "cum_return_pct": 89.3,
+    "cagr_pct": 32.8,
+    "sharpe": 1.89,
+    "sortino": 2.88,
+    "mdd_pct": -16.2
+  },
+  "status": "Exploration of known BTC periods, never independent validation. First report every candidate. No test-period metric used by policy code.",
+  "paper": "2021-10-01 through 2023-12-31 UTC",
+  "followup": "2024-01-01 through 2024-07-31 UTC, 7 verified months only; use frozen fold 9 students without refitting",
+  "decision": "UTC daily final closed candle and trailing 24 hourly S3 expectations. Cash/spot only. No borrowing. Mark final holdings to a compulsory final-hour liquidation.",
+  "calibration": "Compare variants on 2018-05-01..2021-09-30 alone. P61 envelope without S3 (no earlier S3), delayed one whole hour and 15 bps one way. Maximize minimum ratio of full pre-window metrics to targets. Tie break by lower turnover. No report-window retuning.",
+  "variants": {
+    "baseline": [
+      "reference"
+    ],
+    "scale": [
+      1.5,
+      2
+    ],
+    "annual_vol": [
+      0.35,
+      0.45,
+      0.55
+    ],
+    "estimators": [
+      "daily30",
+      "hourly30",
+      "downside30",
+      "blend7_30"
+    ],
+    "exit": [
+      "gate",
+      "low10",
+      "trail",
+      "momentum"
+    ],
+    "step": 0.25,
+    "turnover_band": 0.05
+  },
+  "cost": "1000000 USDT. Start each order one minute after closed signal. Use next actual minute VWAP as execution proxy, max 5% of minute turnover and 50000 USDT per minute. Cancel remainder after 59 minutes. Cash and BTC accounting, step 0.00001 BTC and minimum 10 USDT (assumptions). Base 10bp except July 8 2022 14:00 through March 22 2023 00:00 UTC exclusive. 3bp adverse spread/impact per child. Stress 10bp without waiver + 6bp impact, 5min delay, 2.5% participation and 25000 USDT cap. No same-bar fill."
+}

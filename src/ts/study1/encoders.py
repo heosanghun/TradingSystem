@@ -7,7 +7,7 @@ Implements the equations in the revised thesis:
 - Sentiment (`32-d`): 24h EWMA (`alpha=0.08`, Eq. III.7-III.8) and 24h window statistics -> Linear + LayerNorm
 - Cross-Modal Fusion (`128-d`): Sentiment = Query (`1x128`), `[Visual, Tech]` = Key/Value (`2x128`),
   `s_t = LayerNorm(Q + softmax(Q K^T / sqrt(128)) V)` (Eq. III.9-III.12)
-- Supports controlled modality ablation (`modality_mode` in `{"multimodal", "tech_only", "visual_tech_no_senti"}`)
+- Supports controlled modality ablation (`modality_mode` in `{"multimodal", "tech_only", "visual_tech_no_senti", "concat"}`)
   so Variant A keeps the downstream regime classifier and ensemble architecture unchanged.
 """
 
@@ -28,7 +28,7 @@ from ts.study1.chart_renderer import normalize_chart_batch_to_tensor
 
 logger = logging.getLogger(__name__)
 
-ModalityMode = Literal["multimodal", "tech_only", "visual_tech_no_senti"]
+ModalityMode = Literal["multimodal", "tech_only", "visual_tech_no_senti", "concat"]
 
 
 class CBAMBlock(nn.Module):
@@ -273,7 +273,7 @@ class MultimodalStateEncoder(nn.Module):
         modality_mode: ModalityMode = "multimodal",
     ) -> None:
         super().__init__()
-        if modality_mode not in ("multimodal", "tech_only", "visual_tech_no_senti"):
+        if modality_mode not in ("multimodal", "tech_only", "visual_tech_no_senti", "concat"):
             raise ValueError(f"Unsupported modality_mode: {modality_mode}")
         self.d_visual = d_visual
         self.d_tech = d_tech
@@ -288,7 +288,7 @@ class MultimodalStateEncoder(nn.Module):
             nn.LayerNorm(d_tech),
         )
 
-        if self.modality_mode in ("multimodal", "visual_tech_no_senti"):
+        if self.modality_mode in ("multimodal", "visual_tech_no_senti", "concat"):
             self.visual_encoder: Optional[VisualResNetCBAMEncoder] = VisualResNetCBAMEncoder(
                 out_dim=d_visual, pretrained=self.pretrained_resnet
             )
@@ -305,6 +305,10 @@ class MultimodalStateEncoder(nn.Module):
                 d_visual=d_visual, d_tech=d_tech, d_senti=d_senti, d_model=d_state
             )
             self.ablation_proj: Optional[nn.Module] = None
+        elif self.modality_mode == "concat":
+            self.senti_encoder = nn.Sequential(nn.Linear(senti_in_dim,d_senti),nn.GELU(),nn.LayerNorm(d_senti))
+            self.fusion = None
+            self.ablation_proj = nn.Linear(d_visual + d_tech + d_senti,d_state)
         elif self.modality_mode == "tech_only":
             self.senti_encoder = None
             self.fusion = None
@@ -360,6 +364,8 @@ class MultimodalStateEncoder(nn.Module):
             assert self.ablation_proj is not None
             return self.ablation_proj(f_tech)
         assert self.ablation_proj is not None
+        if self.modality_mode == "concat":
+            return self.ablation_proj(torch.cat([f_vis, f_tech, f_senti], dim=-1))
         return self.ablation_proj(torch.cat([f_vis, f_tech], dim=-1))
 
     def forward(
@@ -390,6 +396,10 @@ class MultimodalStateEncoder(nn.Module):
         dev = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.to(dev)
         self.train()
+        if getattr(self, "freeze_imagenet",False) and self.visual_encoder is not None:
+            for module in (self.visual_encoder.stem,self.visual_encoder.layer1,self.visual_encoder.layer2,
+                           self.visual_encoder.layer3,self.visual_encoder.layer4):
+                module.eval().requires_grad_(False)
         opt = torch.optim.AdamW(self.parameters(), lr=lr, weight_decay=1e-4)
 
         if indices is not None:

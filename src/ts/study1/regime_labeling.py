@@ -178,13 +178,20 @@ class TrendScanningLabeler:
             best_abs = np.where(better, abs_l, best_abs)
             best_stats = np.where(better, stat_l, best_stats)
 
+        valid = np.ones(n_valid, dtype=bool)
+        if isinstance(train_close.index, pd.DatetimeIndex):
+            breaks = np.diff(train_close.index.as_unit("ns").asi8) != pd.Timedelta(hours=1).value
+            prefix = np.r_[0, np.cumsum(breaks)]
+            valid = prefix[eff_max:] == prefix[:-eff_max]
+        if not valid.any():
+            return labels
         if self.trend_quantile is not None and len(best_abs) > 0:
-            self.tau_trend_ = float(np.quantile(best_abs, self.trend_quantile))
+            self.tau_trend_ = float(np.quantile(best_abs[valid], self.trend_quantile))
         else:
             self.tau_trend_ = float(self.t_threshold)
 
         valid_labels = np.full(n_valid, REGIME_SIDEWAYS, dtype=np.int64)
         valid_labels[best_stats > self.tau_trend_] = REGIME_BULL
         valid_labels[best_stats < -self.tau_trend_] = REGIME_BEAR
-        labels[:n_valid] = valid_labels
+        labels[:n_valid] = np.where(valid, valid_labels, -1)
         return labels

@@ -253,6 +253,7 @@ class RegimePPOExpert:
         bear_dd_floor: float = 1e-4,
         bear_cost_penalty: float = 1.0,
         sideways_turnover_penalty: float = 0.002,
+        source_rows: Optional[np.ndarray] = None,
     ) -> list[float]:
         """
         Train this expert on bars matching its regime inside the training fold
@@ -278,12 +279,21 @@ class RegimePPOExpert:
             if len(s_arr) > 0:
                 seg_starts[0] = True
 
+        forced_break = False
+        if source_rows is not None:
+            source_rows = np.asarray(source_rows)
+            if source_rows.shape != (len(states),) or np.any(np.diff(source_rows) <= 0):
+                raise ValueError("Expected one ordered source position per state")
+            forced_break = bool(np.any(np.diff(source_rows) != 1))
+            if regime_mask is not None and int(np.sum(regime_mask)) >= 32:
+                source_rows = source_rows[idx]
+            seg_starts[1:] |= np.diff(source_rows) != 1
         n = len(s_arr)
         if n < 4:
             return []
 
         #TD·GAE 계산을 끊을 구간 경계 설정 | seg_bounds, seg_arg  [논문 ①-2] PDF 34쪽(본문 16쪽) | II.7 보조 | 286~289행 |
-        use_seg = bool(self.respect_segment_boundaries)
+        use_seg = bool(self.respect_segment_boundaries) or forced_break
         seg_arg = seg_starts if use_seg else None
         seg_bounds = list(np.where(seg_starts)[0]) + [n] if use_seg else [0, n]
         seg_list = seg_starts.tolist()

@@ -1,0 +1,17 @@
+{
+  "scope": "Internal retrospective protocol; no live order. 2021-10-01 00 to 2023-12-31 23 UTC. 19,728 hourly returns. Initial 1M USDT. Same dates only; no claim of identical paper methods. Known historical data.",
+  "goals": {
+    "cum_return_pct": 89.3,
+    "cagr_pct": 32.8,
+    "sharpe": 1.89,
+    "sortino": 2.88,
+    "mdd_pct": -16.2
+  },
+  "primary": "P61 daily plus 24 rolling gates (unadjusted), funded actual holding-state Rev10 student; annualized metrics on hourly marks. One pre-existing alt strategy: 5-day dip above 200-day MA for ETH BNB ADA XRP, per asset target 50k, limited to free cash. Both BTC-only and combined compared, no leverage. Secondary frozen causal rev8 S2/S3 and plain. No fitted rev10 weight.",
+  "fit": "Quarterly expanding training, past dated HGNN OOF scores only. Last 25 observations of each train-quarter excluded. No teacher adjustment in cold start. Initialization, seeds, loss and risk thresholds reused from Rev10. Matched hard, permuted, shifted controls on identical samples. Test no overwrites of earlier data.",
+  "execution": "BTC Rev9 prior-minute child order 10k max, min 1 minute lag. Fixed 10bp fee +3bp adverse, stress 10+6bp and 5 min lag. Historical exemption variant secondary only. Alts next day close, fee 10bp +10/20bp impact, cap 0.1% daily turnover, observed hourly mark. No inferred orderbook guarantee.",
+  "economic": "Paired 10000 circular 30-day blocks; 7 and 60 sensitivity. Holm for 3 control x two metrics (compound percentage points and hourly Sharpe). Require all intervals positive and adjusted p<.05 in normal, consistent sign stress; no trading superiority from individual p-values. Also display BTC-only.",
+  "alpha": "Net pullback standalone net on 200k, daily BTC-market regression intercept lower 95% positive (paired blocks), absolute correlation with BTC strategy under .25, positive returns both costs. Matched incremental overlay tests; no causal identification from historical selection.",
+  "concentration": "Every calendar 7-month window, 21 total, plus 2024 Jan-Jul diagnostic if available. Existing positions carried into window. Merge holding gaps up to 7 days. Require effective positive groups >=4, largest positive share <=40%, residual after best cluster and rolling 90 days positive. Also report fixed 30-day buckets and 2024 check separately. No counting partial orders as new bets.",
+  "adoption": "All five thresholds both normal and stress and all statistical, concentration and independence gates. Reused sample, no live promotion. Results of any further analysis are exploratory."
+}

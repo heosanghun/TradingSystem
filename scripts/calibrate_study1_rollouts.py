@@ -22,9 +22,11 @@ import time
 from pathlib import Path
 
 import numpy as np
+from ts.data.forward_labels import within_split_next_bar
 import pandas as pd
 import torch
 
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.news_fetcher import PointInTimeNewsStore
@@ -53,7 +55,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=str,
-        default=str(PROJECT_ROOT / "runs" / "study1" / "fold1_val_rollout_calibration.json"),
+        default=str(output_root(PROJECT_ROOT) / "study1" / "fold1_val_rollout_calibration.json"),
     )
     parser.add_argument(
         "--rollouts-grid",
@@ -97,6 +99,7 @@ def main() -> None:
     sub_tr_mask = fold1_ts < val_cutoff
     val_mask = fold1_ts >= val_cutoff
     sub_tr_idx = fold1_tr_idx[sub_tr_mask]
+    sub_tr_idx = within_split_next_bar(sub_tr_idx, df_all.index)
     val_idx = fold1_tr_idx[val_mask]
     assert np.max(sub_tr_idx) < np.min(val_idx)
     assert np.max(val_idx) < np.min(fold1.test_indices)
@@ -225,7 +228,7 @@ def main() -> None:
 
     rollout_grid = [int(r) for r in args.rollouts_grid]
     results = []
-    calib_log_dir = PROJECT_ROOT / "runs" / "study1" / "training_logs" / "fold1_val_calibration"
+    calib_log_dir = output_root(PROJECT_ROOT) / "study1" / "training_logs" / "fold1_val_calibration"
     if calib_log_dir.exists():
         shutil.rmtree(calib_log_dir)
 

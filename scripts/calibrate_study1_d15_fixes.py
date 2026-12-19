@@ -20,9 +20,11 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import numpy as np
+from ts.data.forward_labels import within_split_next_bar
 import pandas as pd
 import torch
 
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.news_fetcher import PointInTimeNewsStore
@@ -65,7 +67,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=str,
-        default=str(PROJECT_ROOT / "runs" / "study1" / "fold1_val_d15_calibration.json"),
+        default=str(output_root(PROJECT_ROOT) / "study1" / "fold1_val_d15_calibration.json"),
     )
     parser.add_argument("--preregistered-commit", type=str, default="4167af6")
     args = parser.parse_args()
@@ -98,6 +100,7 @@ def main() -> None:
     val_cutoff = pd.Timestamp("2021-08-01T00:00:00Z")
 
     sub_tr_idx = fold1_tr_idx[fold1_ts < val_cutoff]
+    sub_tr_idx = within_split_next_bar(sub_tr_idx, df_all.index)
     val_idx = fold1_tr_idx[fold1_ts >= val_cutoff]
     assert np.max(sub_tr_idx) < np.min(val_idx)
     assert np.max(val_idx) < np.min(fold1.test_indices)

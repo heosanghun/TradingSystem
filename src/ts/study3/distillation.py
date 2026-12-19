@@ -195,7 +195,7 @@ class StudentDistillationTrainer:
         t_reason_t = torch.as_tensor(pack.teacher_reasoning, dtype=torch.float32, device=self.device)
         aw_t = torch.as_tensor(np.asarray(ACTION_WEIGHTS), dtype=torch.float32, device=self.device)
 
-        _, first, counts = np.unique(pack.bar_indices, return_index=True, return_counts=True)
+        row_ids, first, counts = np.unique(pack.bar_indices, return_index=True, return_counts=True)
         n_bars = len(first)
         r_bar = torch.as_tensor(pack.bar_returns[first], dtype=torch.float32, device=self.device)
         c_bar = torch.as_tensor(pack.cost_rates[first], dtype=torch.float32, device=self.device)
@@ -204,6 +204,9 @@ class StudentDistillationTrainer:
         runs = max(1, self.batch_size // seq)
         steps = max(1, n // self.batch_size)
         offsets = np.arange(seq + 1)
+        starts_ok = np.flatnonzero(row_ids[seq:] - row_ids[:-seq] == seq)
+        if not len(starts_ok):
+            raise ValueError("No continuous window for Sharpe training")
         zero = torch.zeros((), dtype=torch.float32, device=self.device)
         scale = float(np.sqrt(self.bars_per_year))
         history: List[Dict[str, float]] = []
@@ -212,7 +215,7 @@ class StudentDistillationTrainer:
             model.train()
             ep_tot, ep_tsk, ep_pol, ep_rsn = 0.0, 0.0, 0.0, 0.0
             for _ in range(steps):
-                starts = rng.integers(0, n_bars - seq, size=runs)
+                starts = rng.choice(starts_ok, size=runs)
                 bars = starts[:, None] + offsets[None, :]
                 win = first[bars] + rng.integers(0, counts[bars])
                 flat = torch.as_tensor(win.reshape(-1), dtype=torch.long, device=self.device)
@@ -262,7 +265,9 @@ class StudentDistillationTrainer:
         torch.manual_seed(self.seed)
         rng = np.random.default_rng(self.seed)
 
-        model = Student1DCNN().to(self.device)
+        rev = getattr(self, "revision", None)
+        model = (Student1DCNN(input_dim=pack.lob_windows.shape[1],llm_dim=128) if rev is not None
+                 else Student1DCNN()).to(self.device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=self.lr, weight_decay=1e-4)
 
         n = len(pack.lob_windows)
@@ -270,7 +275,7 @@ class StudentDistillationTrainer:
         t_logits_t = torch.as_tensor(pack.teacher_logits, dtype=torch.float32, device=self.device)
         t_reason_t = torch.as_tensor(pack.teacher_reasoning, dtype=torch.float32, device=self.device)
 
-        action_weights_np = ACTION_WEIGHTS
+        action_weights_np = ACTION_WEIGHTS if rev is None else rev["actions"]
         history: List[Dict[str, float]] = []
 
         for epoch in range(self.epochs):
@@ -295,16 +300,22 @@ class StudentDistillationTrainer:
             val_np = all_vals.cpu().numpy()
             w_chosen = action_weights_np[act_np]
             prev_w = np.roll(w_chosen, 1)
-            prev_w[0] = 0.0
+            connected = np.r_[np.isin(np.diff(pack.bar_indices), [0, 1]), False]
+            prev_w[np.r_[True, ~connected[:-1]]] = 0.0
             step_rewards = (
                 w_chosen * pack.bar_returns
                 - pack.cost_rates * np.abs(w_chosen - prev_w)
             ).astype(np.float32)
 
+            if rev is not None:
+                connected = np.r_[np.diff(pack.bar_indices)==1, False]
+                step_rewards = student_rewards(w_chosen,pack.bar_returns,rev["context"],connected)
             advantages = np.zeros(n, dtype=np.float32)
             gae = 0.0
             for i in reversed(range(n)):
-                next_v = val_np[i + 1] if (i + 1 < n and pack.bar_indices[i + 1] >= pack.bar_indices[i]) else 0.0
+                if not connected[i]:
+                    gae = 0.0
+                next_v = val_np[i + 1] if connected[i] else 0.0
                 delta = step_rewards[i] + self.gamma * next_v - val_np[i]
                 gae = delta + self.gamma * self.gae_lambda * gae
                 advantages[i] = gae
@@ -371,3 +382,56 @@ class StudentDistillationTrainer:
 
         model.eval()
         return model, history
+
+
+class RevisionLoss(nn.Module):
+    def __init__(self,weights,smoothing=.05):
+        super().__init__()
+        if min(weights)<0 or not np.isclose(sum(weights),1) or len(weights)!=3:
+            raise ValueError("invalid loss mixture")
+        self.weights=weights
+        self.smoothing=smoothing
+
+    def forward(self,student_logits,teacher_logits,student_projected,teacher_reasoning,
+                ppo_actor_loss,ppo_critic_loss,policy_entropy):
+        # In rev3 the compatibility argument teacher_logits carries probabilities.
+        task=ppo_actor_loss+.5*ppo_critic_loss-.01*policy_entropy
+        a,b,c=self.weights
+        zero=student_logits.new_zeros(())
+        policy=feat=zero
+        if b:
+            target=(1-self.smoothing)*teacher_logits+self.smoothing/5
+            policy=-(target*F.log_softmax(student_logits,dim=-1)).sum(-1).mean()
+        if c:
+            feat=1-F.cosine_similarity(student_projected,teacher_reasoning,dim=-1).mean()
+        return a*task+b*policy+c*feat,task,policy,feat
+
+
+def ablations(cfg):
+    loss=cfg["study3"]["loss"]
+    choices=dict(S0=(1,0,0),S1=(.5,.5,0),S2=(.8,0,.2),S3=loss["weights"],
+                 S4=loss["weights"],XGB_policy=(.5,.5,0))
+    for z in loss["lambda3_grid"]:
+        choices[f"sensitivity_{z:.1f}"]=((1-z)/2,(1-z)/2,z)
+    return choices
+
+
+def student_rewards(current, next_ret, context, connected):
+    """Independent, chronological portfolios for each of the ten offsets."""
+    from ts.eval.cost_model import compute_phase2_step_cost_rate
+    close,atr,volume,capital,cost,*availability=context
+    equity=capital
+    output=np.empty(len(current),np.float32)
+    for i,w in enumerate(current):
+        if i==0 or not connected[i-1]:
+            prev=0.
+            equity=capital
+        if availability and not availability[0][i]:
+            w=prev
+        delta=abs(w-prev)
+        rate=compute_phase2_step_cost_rate(close[i],atr[i],volume[i],delta,equity,
+                       cost["fee"],cost["kappa"],cost["eta"],cost["impact_cap"])
+        output[i]=w*next_ret[i]-rate*delta
+        equity*=1+output[i]
+        prev=w
+    return output

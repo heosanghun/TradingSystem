@@ -27,6 +27,7 @@ import json
 
 import numpy as np
 
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.eval.backtester import CausalPortfolioBacktester
@@ -81,14 +82,14 @@ def main() -> None:
             "mean_cost_per_unit_turnover_pct": float(100.0 * res.bar_costs.sum() / turnover_total) if turnover_total > 0 else 0.0,
         }
 
-    out_dir = PROJECT_ROOT / "runs" / "reference_rules"
+    out_dir = output_root(PROJECT_ROOT) / "reference_rules"
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {"config_sha256": cfg.config_sha256, "n_bars": int(len(idx)), "windows": list(WINDOWS), "rules": results}
     (out_dir / "metrics.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     ledger = NumberLedger(run_context=RunContext(stage="wp0"))
     rec_kw = dict(script_path="scripts/run_reference_rules.py", config_sha256=cfg.config_sha256,
-                  run_log_path="runs/reference_rules/metrics.json")
+                  run_log_path=(out_dir / "metrics.json").relative_to(PROJECT_ROOT).as_posix())
     for name, r in results.items():
         ledger.record(f"CH6_REF_{name}_SHARPE", "Ch.VI reference rules", f"{name} Phase 2 Sharpe after costs", r["sharpe_after_costs"], "{:.2f}", "", **rec_kw)
         ledger.record(f"CH6_REF_{name}_GROSS_SHARPE", "Ch.VI reference rules", f"{name} Sharpe before costs", r["sharpe_before_costs"], "{:.2f}", "", **rec_kw)

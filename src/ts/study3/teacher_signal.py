@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
+import pandas as pd
 import torch
-from transformers import AutoModel, AutoTokenizer
 
 from ts.study1.ppo_expert import ACTION_WEIGHTS
 
@@ -78,6 +78,7 @@ class FinBERTReasoningEncoder:
 
     def _ensure_loaded(self) -> None:
         if self._model is None:
+            from transformers import AutoModel, AutoTokenizer
             self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
             self._model = AutoModel.from_pretrained(self.model_name).to(self.device)
             self._model.eval()
@@ -116,6 +117,7 @@ def build_aligned_distillation_dataset(
     finbert_encoder: FinBERTReasoningEncoder,
     sigma_w: float = 0.25,
     tau: float = 2.0,
+    source_rows: Optional[np.ndarray] = None,
 ) -> TeacherSignalPack:
     """
     Implements Chapter V Sec 4.4 Step 3:
@@ -144,7 +146,7 @@ def build_aligned_distillation_dataset(
             e_list.append(bar_e[t])
             r_list.append(float(next_bar_returns[t]))
             c_list.append(float(one_way_cost_rates[t]))
-            idx_list.append(t)
+            idx_list.append(t if source_rows is None else int(source_rows[t]))
 
     return TeacherSignalPack(
         lob_windows=np.stack(lob_list, axis=0),
@@ -155,3 +157,34 @@ def build_aligned_distillation_dataset(
         cost_rates=np.asarray(c_list, dtype=np.float32),
         bar_indices=np.asarray(idx_list, dtype=np.int64),
     )
+
+
+def two_action_policy(target, actions):
+    """Linear interpolation on adjacent actions, including exact endpoints."""
+    x=np.asarray(target,float)
+    a=np.asarray(actions,float)
+    if len(a)!=5 or not np.all(np.diff(a)>0) or not np.isfinite(x).all() or np.any((x<a[0])|(x>a[-1])):
+        raise ValueError("invalid target or action grid")
+    hi=np.searchsorted(a,x).clip(1,len(a)-1)
+    frac=((x-a[hi-1])/(a[hi]-a[hi-1]))[...,None]
+    result=(1-frac)*np.eye(len(a))[hi-1]+frac*np.eye(len(a))[hi]
+    if not np.allclose(result.sum(-1),1) or not np.allclose(result@a,x,atol=1e-7):
+        raise RuntimeError("policy interpolation failed")
+    return result.astype("float32")
+
+
+def rev3_teacher(fold,clock,seed,alpha,q,target,actions,hidden=None):
+    times=clock[fold.all]+pd.Timedelta(hours=1)
+    n=len(times)
+    if alpha.shape!=(n,3) or q.shape!=(n,) or not np.allclose(alpha.sum(-1),1,atol=1e-5):
+        raise ValueError("invalid probabilities")
+    if not np.isfinite(q).all() or np.any((q<0)|(q>1)) or not np.isfinite(alpha).all():
+        raise ValueError("non-finite teacher")
+    pack=dict(time=times.as_unit("ns").asi8,window=np.full(n,fold.number),split=fold.parts(),
+              seed=np.full(n,seed),w_star=target,p_teacher=two_action_policy(target,actions),
+              p_alpha=alpha,q_risk=q)
+    if hidden is not None:
+        if hidden.shape!=(n,128) or not np.isfinite(hidden).all():
+            raise ValueError("invalid teacher representation")
+        pack["h_teacher"]=hidden
+    return pack

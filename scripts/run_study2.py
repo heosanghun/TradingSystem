@@ -25,6 +25,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.macro_fetcher import CRYPTO_20_SYMBOLS, MacroAssetFetcher
@@ -77,7 +78,7 @@ def main() -> None:
 
     cfg = SystemConfig.from_json(args.config)
     cache_dir = PROJECT_ROOT / "data" / "cache"
-    out_dir = PROJECT_ROOT / "runs" / "study2"
+    out_dir = output_root(PROJECT_ROOT) / "study2"
     if args.diagnostic_run:
         out_dir = out_dir / "diagnostic"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -123,7 +124,7 @@ def main() -> None:
             raise ValueError(f"News archive has no evaluation headlines in: {missing_months}")
 
     # Load Study 1 full Teacher timeline signals (`2020-10`..`2023-12`) if present
-    s1_file = PROJECT_ROOT / "runs" / "study1" / "study1_oos_signals.npz"
+    s1_file = output_root(PROJECT_ROOT) / "study1" / "study1_oos_signals.npz"
     eval_start_ts = pd.Timestamp(cfg.data.eval_start)
     if s1_file.exists():
         s1_npz = np.load(s1_file)

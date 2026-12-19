@@ -1,0 +1,51 @@
+{
+  "version": 5,
+  "reference": "P61 daily UTC gate, 25% annual risk budget, rounded to 0/0.5/1; next-hour execution with rev3 costs",
+  "purpose": "Exploratory. No parameter selection by performance on either studied sample.",
+  "periods": [
+    "paper 2021-10:2023-12",
+    "reused 2024-01:2026-10; no refitting, fold 9 only"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 12,
+  "batch": 512,
+  "lr": 0.001,
+  "horizon": 24,
+  "width": 64,
+  "losses": {
+    "task": [
+      1,
+      0,
+      0
+    ],
+    "policy": [
+      0.5,
+      0.5,
+      0
+    ],
+    "full": [
+      0.4,
+      0.4,
+      0.2
+    ],
+    "shuffled_hidden": [
+      0.4,
+      0.4,
+      0.2
+    ]
+  },
+  "sizing": "P61 rounded base times 1 + min(0, pre-close 24-hour mean of seed-averaged expected weights); no leverage",
+  "comparisons": [
+    "full vs rounded P61",
+    "full vs policy",
+    "full vs shuffled_hidden",
+    "full vs task"
+  ],
+  "sensitivity": "same inputs; 2x fee/kappa/eta plus 1 hour extra delay. Test 13 non-fiat USDT crypto pairs in rev3 other than BTC on paper period.",
+  "inference": "paired circular block bootstrap of annualized Sharpe differences at 24h and 30d, 5000 draws, 95% CI, Holm correction for four primary comparisons at each block length",
+  "guardrail": "Do not replace fixed benchmark based on these retrospective periods. Test on untouched future data before any promotion."
+}

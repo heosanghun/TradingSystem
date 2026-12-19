@@ -1,0 +1,12 @@
+{
+ "revision":20,"frozen_design_date_kst":"2026-12-19","pair":"BTCUSDT",
+ "historical":["paper","check","extra","proxy","nov"],
+ "start":"2026-12-20","end_exclusive":"2027-12-20",
+ "arms":["kd","direct","permuted","shifted","gross","parent","rev19"],
+ "modes":["standard","stress"],
+ "design":"Fixed Rev19 parent. Same five actions: hold, 10%/20% trim now or after six hours. Each lasts at most 24 hours. Compare on 25h paired outcome. Prequential 96-tree teachers fitted on matured prior labels only. 30-day refresh, 96 minimum examples. Distillation and direct logistic students have identical features, data and iterations. Same cost-aware objective except soft targets. Gross comparator drops explicit incremental fee and slippage in teacher and student with fixed scenario fills. No historical retuning.",
+ "loss":"Negative expected incremental net bp / 20 + cross entropy + L2. Gross bp winsorized at 100 then subtract exact signed fee/slippage differences in two scenarios, averaged. Invalid execution receives -20 bp. Distillation mixes 50% out-of-sample teacher distribution with 50% direct soft targets. Temperature 10 bp.",
+ "source":"Separate fully collateralized spot long/perpetual short. Assess at 00 UTC using last 30 days realized funding and closed basis. 50% notional each, hold up to 30 days or exit after negative trailing 7d funding. No shared capital. Require positive residual after directional and carry factors, both cost scenarios.",
+ "inference":"10000 paired circular day-block draws. 30 days primary, 7/60 sensitivities. Two-sided centered p and percentile CI. Holm across six controls and two costs per sample per length. Confirm KD only if all primary contrasts pass and positive after removing five best incremental days, with >=10 nonzero 30d blocks. Require at least 2 blocks before testing. Exploratory history only. No interim decisions from future data. Monthly closed data, one final report after complete horizon.",
+ "historical_engine":"Rev17 primary early hedge, terminal by archived sample. Forward last 24 hours closure. Never send live orders."
+}

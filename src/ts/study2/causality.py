@@ -338,3 +338,23 @@ def discover_candidate_edges_cached(returns_window_df: pd.DataFrame, cache_path:
     frame.to_parquet(temporary, index=False)
     temporary.replace(path)
     return edges
+
+
+def common_pair(close, opened, i, j, min_common=200, lag=24, closed_lag=8):
+    """Drop closed bars before differencing. Both directions use identical timestamps."""
+    mask = opened[:,i] & opened[:,j]
+    if mask.sum() < min_common:
+        return []
+    prices=close[mask][:,[i,j]]
+    if not np.isfinite(prices).all() or np.any(prices<=0):
+        raise ValueError("invalid open candle")
+    x,y=np.diff(np.log(prices),axis=0).T
+    k=lag if mask.all() else closed_lag
+    result=[]
+    for a,b,u,v in [(i,j,x,y),(j,i,y,x)]:
+        f,p=granger_var_ftest(u,v,k)
+        te=normalized_transfer_entropy_kde(u,v,k)
+        if not np.isfinite([f,p,te]).all():
+            raise ValueError("non-finite causality")
+        result.append((a,b,f,p,float(np.clip(te,0,1))))
+    return result

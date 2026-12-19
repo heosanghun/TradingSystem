@@ -22,10 +22,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Union
 
-from ts.config import PROJECT_ROOT
+from ts.config import PROJECT_ROOT, RUN_ROOT
 
 
-DEFAULT_LEDGER_PATH = PROJECT_ROOT / "ledger" / "numbers.csv"
+DEFAULT_LEDGER_PATH = (RUN_ROOT if os.environ.get("TS_RUN_ID") else PROJECT_ROOT) / "ledger" / "numbers.csv"
 
 LEDGER_COLUMNS = (
     "number_id",

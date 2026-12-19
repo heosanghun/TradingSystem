@@ -1,0 +1,8 @@
+{
+  "scope": "Exploratory reused BTCUSDT windows only. Parent exact transfer_hard. No live orders. Controls locked before Rev15 simulations. Historical March removal is diagnostic only.",
+  "primary": "kd with early carry, vs hard, shifted half, permuted (identical execution), parent, teacher, early alone, kd alone. No post hoc selection. Same 24h review, five actions and relative safety gate as Rev14.",
+  "teacher": "Quarterly prior 25h completed labels, 4 immediate/delayed NAV uplifts vs hold. Target worst across costs, probability of profitable execution in both, worst foregone gain, worst downside relief, joint value. Action requires positive net and utility, win probability >0.5. Teacher 96 trees leaf 18, student 24 trees depth 6 leaf 5. Direct control trained on same raw values.",
+  "income": "Base hedge after 168 idle hours. Early hedge after 24h if past settled 30d funding exceeds roundtrip, retain to directional re-entry. Isolated new sleeve and alternative 10d on/8d rest gated by pro rata funding with no default hedge, latter for concentration diagnosis.",
+  "criteria": "Strict gains on all five for both scenarios. 21 seven month rolling windows, effective winners >=4, <=40% maximum, positive net without best cluster or best 90d. Daily paired circular blocks 30 days, 10000 replicates, 7/60 sensitivity, Holm six return and Sharpe tests vs direct/shifted/permuted. All positive lower 95% and adjusted p<0.05 both costs. No pooling.",
+  "future": "UTC [2026-12-20,2027-12-20) complete data required for separate one-shot locked evaluation. No refits."
+}

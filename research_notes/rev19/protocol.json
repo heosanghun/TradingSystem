@@ -1,0 +1,13 @@
+{
+ "revision":19, "date_kst":"2026-12-19",
+ "historical_only":["paper","check","extra","proxy","nov"],
+ "prospective_utc":["2026-12-20","2027-12-20"],
+ "market":"BTCUSDT spot and USDT perpetual. 1M USDT. No orders sent. No return targets in code.",
+ "main":"Keep Rev17 primary policy, no posthoc hedge buffer or reuse. Same parent, signal timing, execution and sizing for KD and hard. Compare KD versus direct training (hard), none, time-shifted and permuted, hedge on and off. Last 24h liquidation in prospective. Historical terminal rules as archived.",
+ "costs":["standard","stress"],
+ "arms":["kd","hard","no_kd","shifted","permuted"],
+ "hypothesis":"Net cumulative return difference, 16 comparisons per sample (4 controls x 2 costs x 2 hedge states). Paired circular calendar day blocks, 10000 draws, two-sided centered p, Holm over 16 per length per sample. Primary 30 days, sensitivity 7/60. Require all 16 positive lower 95% bounds and Holm p<0.05 at 30d plus same sign at both sensitivities. No claims on old dates. No tuning or repeated forward looks.",
+ "concentration":"Delete best 1/5/10 days and best contiguous 90 days from observed log net PnL. Count distinct non-overlapping active 30d blocks, net incremental gains excluding best five incremental days. Require at least 10 nonzero paired blocks and positive trimmed edge in each primary contrast for strong claim. Never treat partial fills as samples.",
+ "causality":"No same-bar signals, order submission after cutoff, prefix replay, require dated frozen files and complete cryptographically checked monthly archives. Prior funding only. No synthetic missing future observations.",
+ "forward_release":"One final run when complete UTC months and checksums cover the entire horizon. Historical calculations and dry runs have no evidential status for the prospective claim. Independent model retraining and actual fills out of scope of saved-weights replay."
+}

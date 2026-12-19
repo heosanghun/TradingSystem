@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from ts.baselines.models import BuyAndHoldBaseline
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.macro_fetcher import MacroAssetFetcher
@@ -30,9 +31,9 @@ def main() -> None:
 
     cfg = SystemConfig.from_json(args.config)
     cache_dir = PROJECT_ROOT / "data" / "cache"
-    out_dir = PROJECT_ROOT / "runs" / "wp0"
+    out_dir = output_root(PROJECT_ROOT) / "wp0"
     out_dir.mkdir(parents=True, exist_ok=True)
-    log_path = "runs/wp0/metrics.json"
+    log_path = (out_dir / "metrics.json").relative_to(PROJECT_ROOT).as_posix()
     script_rel = "scripts/run_wp0_data_and_stats.py"
 
     ledger = NumberLedger(run_context=RunContext(stage="wp0"))

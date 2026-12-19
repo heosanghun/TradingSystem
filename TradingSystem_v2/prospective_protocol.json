@@ -1,0 +1,36 @@
+{
+  "recorded_local_date": "2026-12-16",
+  "type": "local snapshot, not independent registration",
+  "nodes": [
+    "btc",
+    "eth",
+    "bnb",
+    "ltc",
+    "xrp",
+    "ada",
+    "link",
+    "dot",
+    "trx",
+    "bch"
+  ],
+  "train_start": "2026-01-01 00:00:00+00:00",
+  "validation_start": "2026-10-01 00:00:00+00:00",
+  "test_start": "2027-01-01 00:00:00+00:00",
+  "end_exclusive": "2027-04-01 00:00:00+00:00",
+  "clock": "UTC 1h; outcomes strictly before right edge",
+  "observations": 2158,
+  "primary": "XGB_raw downside MAE minus training-mean downside MAE, basis points",
+  "decision": "upper 95% endpoint below zero; 2000 paired 7-day bootstrap resamples, seed 42",
+  "disclosure": "2026 BTC development data previously observed. Only the future test interval can qualify as unseen. No trading profit claim.",
+  "environment": {
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "sha256": {
+    "prospective.py": "393cd34f70168a5e6e9c56f92ca29d7e524535c80c35d3613aea88705e270804",
+    "teacher.py": "99bd68a32cc7778818ffe5f36a6ebc188875d44e8327ed1a31e6dd16decc2f94",
+    "timeline.py": "54dd51f65a65544e3aef2775ab8d19588b8e3037bfb93db68aca372a1ba351ac",
+    "audit.py": "bb94996b17222e8825668d68ab6a65af0ee986de195393fc60035fb7013e6e18",
+    "requirements.lock": "e0dc0257f1f91b03ee1adbb563bca92bb0fcd650368f00a6d00a4bbaee7ee929"
+  }
+}

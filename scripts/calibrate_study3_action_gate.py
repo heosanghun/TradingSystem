@@ -29,10 +29,12 @@ from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
+from ts.data.forward_labels import within_split_next_bar
 import pandas as pd
 import torch
 
 from scripts.run_study3 import _build_bar_lob_windows, _load_and_validate_teacher_signals
+from ts.config import output_root
 from ts.config import DEFAULT_CONFIG_PATH, PROJECT_ROOT, SystemConfig
 from ts.data.binance_fetcher import BinanceDataFetcher
 from ts.data.lob_processor import LOBWindowProcessor
@@ -64,8 +66,8 @@ D19_SPLITS = (
 def main() -> None:
     parser = argparse.ArgumentParser(description="Select the student's action confidence threshold inside training fold 1.")
     parser.add_argument("--config", type=str, default=str(DEFAULT_CONFIG_PATH))
-    parser.add_argument("--study2-dir", type=str, default=str(PROJECT_ROOT / "runs" / "study2"))
-    parser.add_argument("--output", type=str, default=str(PROJECT_ROOT / "runs" / "study3" / "fold1_val_action_gate.json"))
+    parser.add_argument("--study2-dir", type=str, default=str(output_root(PROJECT_ROOT) / "study2"))
+    parser.add_argument("--output", type=str, default=str(output_root(PROJECT_ROOT) / "study3" / "fold1_val_action_gate.json"))
     parser.add_argument("--preregistered-commit", type=str, default="")
     parser.add_argument("--d19", action="store_true", help="Use the D-19 grid (smoothing span x threshold, three splits).")
     args = parser.parse_args()
@@ -107,9 +109,12 @@ def main() -> None:
     for split_name, v_start, v_end in splits:
         v0, v1 = pd.Timestamp(v_start), pd.Timestamp(v_end)
         sub_idx = tr_idx[ts_tr < v0]
+        sub_idx = within_split_next_bar(sub_idx, df_all.index)
         val_idx = tr_idx[(ts_tr >= v0) & (ts_tr < v1)]
+        val_idx = np.asarray([i for i in val_idx if per_bar_train_wins[i]], dtype=np.int64)
         assert len(sub_idx) and len(val_idx) and np.max(sub_idx) < np.min(val_idx)
         pack = build_aligned_distillation_dataset(
+            source_rows=sub_idx,
             per_bar_lob_windows=[per_bar_train_wins[i] for i in sub_idx], w_final_per_bar=w_final_full[sub_idx],
             consensus_texts_per_bar=[consensus_full[i] for i in sub_idx], next_bar_returns=next_ret[sub_idx],
             one_way_cost_rates=costs[sub_idx], finbert_encoder=finbert,

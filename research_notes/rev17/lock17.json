@@ -1,0 +1,23 @@
+{
+  "audit17.py": "6710fdbc73fcd70eefd64f4884d1b38b4f6736b7d1a99e2aedb0bc4a5145cdd1",
+  "btc17.py": "9f37df1766a9252026067282a56ce2a99dd9d29171349ea65fe74ac48c000036",
+  "controls17.py": "45ae78ff9d2931fec714f0c3e59b629e7f4e0173b3f8c7bbf6decf61a38568a2",
+  "depth17.py": "c189e71578d68a5bf5ee83f4a6c20b130ae2bffd28b3347a5c30c89c027cc6fa",
+  "economics17.py": "fa970b0fe81a2f053bc16e2d573e221c7f9fccfa53d74459f6ebae71a3514693",
+  "engine17.py": "cafa693074732a7616bf6bda764f1d559c2f8ef4c915897b8aee784cc7165f8f",
+  "forward17.py": "8f9c40a87a0c862754c1b90c73031eccee605d0c292189a565c2e99060de7043",
+  "matched17.py": "6f1ee0f99f199ed141ebdbbfcd21c974c00f2cbeaa5d243e7d96e64e2af82433",
+  "special17.py": "d3bdc0f0f1d5a0320df73a5b76ad7d62b79c2b2de5c84971115db56c0bff35ec",
+  "trades17.py": "bf4aa4243ffa7d6ad9d5cf3bf0d646e60c7cdbd8097d98478607f91b194da150",
+  "protocol.json": "2c6f4d4934e4d2c7b40edcaa38397dc990c1d0237297e89af7d7d17cba875f2d",
+  "protocol.sha256": "21de7f5634ba23adee5d3ceeaa125e0569f2e2d1af0c99b30528fb571dbd5db5",
+  "../rev16/lock16.json": "b59364eac261e1f12fff167e9895227058b44b4edb8370d2d28e1fd90c958ebb",
+  "../rev15/results/models/n1227.npz": "4f1544b35b0e3164a92a94cd2f162f25835b94bc8330deca6076e69a48874d81",
+  "../rev15/results/models/n1403.npz": "f5787f5353ead9207ffac79b27be8d3d11d367c76fdf7f1534622a25533613af",
+  "../rev15/results/models/n1978.npz": "eead3b831c55fcac3f50f0b93147d0f68625c2b43e3077f7d8d64a177c12c961",
+  "../rev15/results/models/n367.npz": "18d1152c3fb5071afdd7506fdc246e9dcc09e4b4a9de37acfdf4bb969d4e6779",
+  "../rev15/results/models/n408.npz": "57a4a294fe7bacbe2f718a09fb13d258f916560f5d460c9c63c3a6d80b928734",
+  "../rev15/results/models/n965.npz": "1cea4fb27e90cdb5b52f843ca0814b492de0965a46002b3bacdab335ec622cf6",
+  "../rev11/inference11.py": "934b73e72798bfacb5d2cd8e06dc2f4f61701c1a5a7a8388c1082e0bbf68e622",
+  "../rev12/frozen.json": "63712f758e578412b25a16126bf02ce78d2e86237505c628c53417c4e6f45dc8"
+}

@@ -178,3 +178,17 @@ class MacroAssetFetcher:
         if sliced.empty:
             raise ValueError("No observations in the requested period")
         return sliced
+
+
+def align_rev3(frames, index):
+    """Only actual candles set open=1. No backfill across the initial observation."""
+    closes, volumes, opened = {}, {}, {}
+    for name, frame in frames.items():
+        if not frame.index.is_unique or frame.index.tz is None:
+            raise ValueError(f"{name}: non-unique or naive timestamps")
+        raw = frame.sort_index().reindex(index)
+        valid = raw.close.notna() & (raw.close > 0)
+        opened[name] = valid
+        closes[name] = raw.close.where(valid).ffill()
+        volumes[name] = raw.get("volume", pd.Series(0., index=index)).where(valid, 0).fillna(0)
+    return tuple(pd.DataFrame(x, index=index) for x in (closes, volumes, opened))

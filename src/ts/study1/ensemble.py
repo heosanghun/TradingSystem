@@ -69,6 +69,7 @@ class DynamicRegimeEnsemble:
         fold_id: Optional[int] = None,
         tag_prefix: str = "",
         sideways_turnover_penalty: Optional[float] = None,
+        source_rows: Optional[np.ndarray] = None,
     ) -> Dict[int, List[float]]:
         # `sideways_turnover_penalty` is C of Eq. (III.19). None keeps the expert default.
         reward_kwargs = ({} if sideways_turnover_penalty is None
@@ -88,6 +89,7 @@ class DynamicRegimeEnsemble:
                     next_bar_returns=next_bar_returns,
                     cost_rates=cost_rates,
                     regime_mask=mask,
+                    source_rows=source_rows,
                     total_rollouts=total_rollouts,
                     **reward_kwargs,
                 )
@@ -225,6 +227,12 @@ class DynamicRegimeEnsemble:
             cur_port_a = a_star
 
             mkt_r = float(bar_asset_returns[t])
+            # Do not turn a missing hourly outcome into a zero or multi-hour reward.
+            if np.isnan(mkt_r):
+                for key, history in hist_ret.items():
+                    history.clear()
+                    prev_exp_a[key] = NEUTRAL_ACTION_INDEX
+                continue
             c_rate = float(one_way_cost_rates[t])
             for r_id in (REGIME_BULL, REGIME_BEAR, REGIME_SIDEWAYS):
                 for k in range(m):

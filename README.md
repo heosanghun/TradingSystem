@@ -2,6 +2,14 @@
 
 본 저장소는 학위논문 *시장 국면 적응형 다중 모달 앙상블 강화학습과 이중 프로세스 지식 증류 기반의 지능형 트레이딩 시스템*의 실험·평가를 재현하기 위한 파이썬 구현체이다. 사후 결과 보정 계층을 두지 않으며, 봉 $t$ 종가 시점에 산출된 목표 비중이 봉 $t+1$ 수익률에 집행되는 시점 인과적 포트폴리오 회계(`CausalPortfolioBacktester.run_decisions`)와 출처 대장(`ledger/numbers.csv`)을 통해 모든 지표를 기록한다.
 
+## 코드 안내
+
+- [Rev3 실행 절차](README_REV3.md)와 [실험 설정](configs/rev3.json)
+- [Rev4~20 연구 코드와 검증 방법](research_notes/README.md) 및 [Rev20 비용 반영 학생 모델](research_notes/rev20/student20.py)
+- [이전 실험 구현](TradingSystem_v2/)과 [Alpaca 모의거래](docs/ALPACA_PAPER.md)
+
+이 저장소의 과거 실험은 연구용이다. 전향 평가가 끝나기 전까지 증류의 실거래 수익 우위를 주장할 수 없다.
+
 ---
 
 ## 1. 개요

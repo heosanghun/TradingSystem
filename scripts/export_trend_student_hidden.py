@@ -30,9 +30,10 @@ from ts.baselines.cycle_student import training_indices
 from ts.baselines.momentum_condition_student import make_data
 from ts.baselines.risk_student import fit
 from ts.baselines.trend_entry_student import day_volume, entry_signals
+from ts.config import output_root
 from ts.config import PROJECT_ROOT
 
-ARCHIVE = PROJECT_ROOT / "runs" / "baselines" / "trend_entry" / "P61_seed42"
+ARCHIVE = output_root(PROJECT_ROOT) / "baselines" / "trend_entry" / "P61_seed42"
 
 
 def train_window(data, allowed, y, start, cutoff, seed):

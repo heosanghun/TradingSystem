@@ -42,6 +42,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ts.config import output_root
 from ts.config import PROJECT_ROOT
 
 # Crisis windows (UTC). The first and third follow Table 6.8 of the thesis in spirit; the
@@ -72,8 +73,8 @@ def knn_crisis_share(hidden: np.ndarray, is_crisis: np.ndarray, hours: np.ndarra
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="t-SNE figure of the student's hidden vectors.")
-    parser.add_argument("--hidden-file", type=str, default=str(PROJECT_ROOT / "runs" / "study3" / "student_single_model_hidden.npz"))
-    parser.add_argument("--out-dir", type=str, default=str(PROJECT_ROOT / "runs" / "figures"))
+    parser.add_argument("--hidden-file", type=str, default=str(output_root(PROJECT_ROOT) / "study3" / "student_single_model_hidden.npz"))
+    parser.add_argument("--out-dir", type=str, default=str(output_root(PROJECT_ROOT) / "figures"))
     parser.add_argument("--start", type=str, default="2022-01-01")
     parser.add_argument("--end", type=str, default="2024-01-01")
     parser.add_argument("--seed", type=int, default=42)

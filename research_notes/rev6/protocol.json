@@ -1,0 +1,54 @@
+{
+  "version": 6,
+  "scope": "BTCUSDT hourly UTC. No orders, no account access. All history through 2026-12-19 is exploratory.",
+  "training": "HGNN chronological test outputs only, 2021-10..2023-12. Remove last 24 inputs of every quarter. Teacher risk target follows train-only quarterly threshold. Fixed final threshold afterwards.",
+  "replay": "2024-01-01/2026-10-31, reused; 23 UTC candle close predictions for next 24h. First to last complete day only.",
+  "prospective_start_utc": "2026-12-20",
+  "prospective_stop_exclusive_utc": "2027-12-20",
+  "student": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "width": 64,
+    "epochs": 12,
+    "batch": 512,
+    "lr": 0.001,
+    "soft_weight": 0.5,
+    "relational_weight": 0.2
+  },
+  "arms": [
+    "hard",
+    "smooth",
+    "risk",
+    "full",
+    "shuffle_all",
+    "shuffle_hidden"
+  ],
+  "metrics": "Daily Brier loss for drawdown over next 24 hours, using closing price and next 24 hourly lows. Economic secondary endpoint: net annualized hourly Sharpe under same rounded P61 cap times (1 - probability).",
+  "comparisons": [
+    [
+      "full",
+      "hard"
+    ],
+    [
+      "full",
+      "shuffle_all"
+    ],
+    [
+      "risk",
+      "smooth"
+    ],
+    [
+      "full",
+      "risk"
+    ],
+    [
+      "full",
+      "shuffle_hidden"
+    ]
+  ],
+  "statistics": "Two-sided centered paired circular block bootstrap (30 days, sensitivity 7 days), 5000 resamples; Holm within 5 daily Brier and 5 trading contrasts separately. Primary = 30-day Brier. Require full over hard AND shuffled teacher. Representation claims require full over risk AND shuffled hidden. Trading gains require separate matching comparisons. No interim selection.",
+  "updates": "Use only complete UTC bars. Data hashes bind input prefixes. Late forecasts marked retrospective, not prospective. No early declaration. An incomplete or late prospective panel precludes confirmatory claims."
+}

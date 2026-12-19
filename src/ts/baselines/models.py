@@ -63,6 +63,8 @@ class SinglePPOBaseline:
 
     def predict_weights(self, states: np.ndarray) -> np.ndarray:
         probs = self.expert.predict_probs(states)
+        if getattr(self, "expected_actions", None) is not None:
+            return probs @ self.expected_actions
         actions = np.argmax(probs, axis=-1)
         return ACTION_WEIGHTS[actions]
 
@@ -111,6 +113,8 @@ class StaticEnsembleBaseline:
         for ag in self.agents:
             prob_sum += ag.predict_probs(states)
         avg_probs = prob_sum / len(self.agents)
+        if getattr(self, "expected_actions", None) is not None:
+            return avg_probs @ self.expected_actions
         actions = np.argmax(avg_probs, axis=-1)
         return ACTION_WEIGHTS[actions]
 
@@ -243,6 +247,9 @@ class MAMLMetaPPOBaseline:
                 live_agent.actor.load_state_dict(copy.deepcopy(self.meta_agent.actor.state_dict()))
                 live_agent.critic.load_state_dict(copy.deepcopy(self.meta_agent.critic.state_dict()))
                 w_s = max(0, start - adapt_window_bars)
+                gaps = np.flatnonzero(~np.isfinite(test_returns[w_s:start]))
+                if gaps.size:
+                    w_s += int(gaps[-1]) + 1
                 live_agent.train_on_fold(
                     states=test_states[w_s:start],
                     next_bar_returns=test_returns[w_s:start],
@@ -253,6 +260,6 @@ class MAMLMetaPPOBaseline:
 
             probs = live_agent.predict_probs(test_states[start:end])
             acts = np.argmax(probs, axis=-1)
-            weights[start:end] = ACTION_WEIGHTS[acts]
+            weights[start:end] = (probs @ self.expected_actions if getattr(self,"expected_actions",None) is not None else ACTION_WEIGHTS[acts])
 
         return weights

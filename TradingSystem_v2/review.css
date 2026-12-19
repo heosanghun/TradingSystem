@@ -1,0 +1,15 @@
+.cover{padding-top:45mm}
+.cover h1{margin:18mm auto 13mm}
+.cover p{margin:11mm auto}
+#p14 td,#p15 td,#p16 td,#p17 td,#p18 td,#p19 td{padding:2.5mm 1.2mm}
+:is(#p14,#p15,#p16,#p17,#p18,#p19) td:nth-child(-n+2){font:8.6pt/1.65 Consolas,'Malgun Gothic',sans-serif;overflow-wrap:normal;word-break:normal}
+:is(#p14,#p15,#p16,#p17,#p18,#p19) td:first-child{width:40mm}
+:is(#p14,#p15,#p16,#p17,#p18,#p19) td:nth-child(2){width:35mm}
+:is(#p14,#p15,#p16,#p17,#p18,#p19) td:nth-child(3){width:65mm}
+section:nth-of-type(n+60):nth-of-type(-n+95) td{padding:2.25mm 1.5mm}
+section:nth-of-type(n+60):nth-of-type(-n+95) p{line-height:1.95}
+section:nth-of-type(n+60):nth-of-type(-n+95) table{margin-bottom:6mm;font-variant-numeric:tabular-nums}
+section:nth-of-type(n+60):nth-of-type(-n+95) td:not(:first-child){text-align:right;padding-right:2.7mm}
+section:nth-of-type(n+60):nth-of-type(-n+95) th:not(:first-child){text-align:right;padding-right:2.7mm}
+#p6 td,#p7 td{padding:1.8mm}
+#p45 td,#p47 td,#p50 td,#p51 td,#p52 td,#p53 td{padding:2.1mm 1.4mm}

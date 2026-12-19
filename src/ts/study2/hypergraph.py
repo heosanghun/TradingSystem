@@ -306,3 +306,25 @@ def build_daily_hypergraph(
         "accepted": int(len(verified)),
     }
     return graph
+
+
+def propagation(H, W, self_loop=.05):
+    w=np.diag(W) if W.ndim==2 else W
+    degree=H @ w
+    if (degree<=0).any() or (H.sum(0)==0).any():
+        raise ValueError("empty hyperedge or isolated node")
+    P=((H*(w/H.sum(0))) @ H.T)/degree[:,None]
+    P=(1-self_loop)*P+self_loop*np.eye(len(H))
+    return P/P.sum(1,keepdims=True)
+
+
+def statistical_graph(names, edges, settings):
+    # Preserve the old path for archival runs. No LLM call or LLM contribution.
+    simple=[VerifiedSimpleEdge(str(k),names[i],names[j],te,0.,te,0.,"TE")
+            for k,(i,j,f,p,te) in enumerate(edges)]
+    if (settings["n_init"],settings["seed"])!=(5,42):
+        raise ValueError("spectral clustering is preregistered at 5/42")
+    graph=DynamicFinancialHypergraph(names,simple,settings["max_clusters"])
+    H=graph.incidence_H
+    W=np.diag(graph.weights_W)
+    return H,W,propagation(H,W,settings["self_loop"])
