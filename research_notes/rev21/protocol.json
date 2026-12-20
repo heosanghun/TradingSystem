@@ -1,0 +1,29 @@
+{
+  "revision": 21,
+  "scope": "BTCUSDT. Internal prospective test only; no live orders. Historical findings exploratory. The archived upstream rule was previously selected using historical returns.",
+  "locked_on_kst": "2026-12-19",
+  "start_utc": "2026-12-20",
+  "end_exclusive_utc": "2027-12-20",
+  "source": "Rev20 closed public archives with checksums. No early testing, no substitutions. One evaluation after final Rev20 receipt. No real orders. Scores do not change the upstream research process.",
+  "development": "2021-10 through 2023-12. 1 preliminary volatility KD sizing trial (other arms unfinished), 20 sizing configurations and 24 blend configurations; chosen after observing paper. 2024-01 through 2026-11 previously examined and not unused.",
+  "training": "One labelled 24h trade per 6h, end available strictly before cut. Fit monthly past-only ExtraTrees teacher, quarterly ridge on 35% own and 65% teacher on past predicted examples, final fit cutoff 2024-01-01. No adaptive refits in forward year. Same features and regularization for direct, shuffled and lag placebo. Positive multiplier relative to trailing 30d mean, no opening outside parent.",
+  "design": {
+    "rule": "blend",
+    "beta": 0.15,
+    "gamma": 0.25,
+    "amplitude": 0.1,
+    "center": true
+  },
+  "fees": "Simulated 10bp spot and 5bp perpetual; minute VWAP plus 3 or 6bp per side. 1 or 5 minute initial lag, 5% or 2.5% participation. Historical funding, partial fills. This is not evidence of personal commissions or full depth.",
+  "controls": [
+    "direct",
+    "permuted",
+    "shifted",
+    "risk",
+    "parent",
+    "rev20"
+  ],
+  "tests": "Daily paired log paths, 10000 circular block bootstrap samples, 30 days primary, 7/60 days diagnostic. Two sided centered p, Holm over 12 primary contrasts. Both scenarios all 12 CI lower bounds above zero, adjusted p below .05, active 30d blocks >=10, gap after deleting 5 largest favorable days >0, positive gaps on all block lengths. No p-hacking or combining past and new periods.",
+  "trade": "Seven inactive days separate paired episodes. Compare directional PnL divided by starting NAV per episode. Holm two-sided sign tests across both cost modes require >=10 non-ties, more wins than losses, adjusted p<.05, positive sum after removing 5 best differences. Both per-episode KD profits and favorable KD-direct differences must have largest share <=40% and inverse HHI >=4, KD sum after 5 best episodes positive. All five net metrics must beat forward Rev20 under both modes. Inadequate observations are not a pass.",
+  "secondary": "Flat-to-flat 10000 USDT notional account reset per day, 75% buy if signal >0 then exit, all full days after first, no overlapping trades. Holm across six contrasts. Invalid liquidation invalidates secondary only. Not a substitute for primary confirmation."
+}
