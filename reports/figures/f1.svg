@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="255">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="30" font-size="20">f1</text>
+<g data-id="rev3/HGNN/mean/f1" data-value="0.3482539429185764">
+<text x="24" y="61">HGNN</text>
+<rect x="560" y="46" width="248.6232368738262" height="18" fill="#187565"/>
+<text x="835" y="61">0.34825394</text></g>
+<g data-id="rev3/MLP/mean/f1" data-value="0.35765594394737166">
+<text x="24" y="91">MLP</text>
+<rect x="560" y="76" width="255.3354535662777" height="18" fill="#187565"/>
+<text x="835" y="91">0.35765594</text></g>
+<g data-id="rev3/XGBoost/mean/f1" data-value="0.3641897125037475">
+<text x="24" y="121">XGBoost</text>
+<rect x="560" y="106" width="260.0" height="18" fill="#187565"/>
+<text x="835" y="121">0.36418971</text></g>
+<g data-id="rev3/no_news/mean/f1" data-value="0.3590385853479166">
+<text x="24" y="151">no_news</text>
+<rect x="560" y="136" width="256.32254010881144" height="18" fill="#187565"/>
+<text x="835" y="151">0.35903859</text></g>
+<g data-id="rev3/random/mean/f1" data-value="0.35127003636833426">
+<text x="24" y="181">random</text>
+<rect x="560" y="166" width="250.77646709975951" height="18" fill="#187565"/>
+<text x="835" y="181">0.35127004</text></g>
+<g data-id="rev3/uniform/mean/f1" data-value="0.3468006692898055">
+<text x="24" y="211">uniform</text>
+<rect x="560" y="196" width="247.58572502077914" height="18" fill="#187565"/>
+<text x="835" y="211">0.34680067</text></g>
+</svg>

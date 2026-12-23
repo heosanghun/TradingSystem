@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1065">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="30" font-size="20">mdd_pct</text>
+<g data-id="rev3/1A/mean/mdd_pct" data-value="-34.3958796478057">
+<text x="24" y="61">1A</text>
+<rect x="470.44707318226574" y="46" width="89.55292681773427" height="18" fill="#b74332"/>
+<text x="835" y="61">-34.39588</text></g>
+<g data-id="rev3/1B/mean/mdd_pct" data-value="-34.48878029657465">
+<text x="24" y="91">1B</text>
+<rect x="470.2051975539721" y="76" width="89.79480244602794" height="18" fill="#b74332"/>
+<text x="835" y="91">-34.48878</text></g>
+<g data-id="rev3/1C/mean/mdd_pct" data-value="-33.49206408368164">
+<text x="24" y="121">1C</text>
+<rect x="472.80024251241525" y="106" width="87.19975748758473" height="18" fill="#b74332"/>
+<text x="835" y="121">-33.492064</text></g>
+<g data-id="rev3/BH/mean/mdd_pct" data-value="-77.19848663243948">
+<text x="24" y="151">BH</text>
+<rect x="359.00643639228076" y="136" width="200.99356360771924" height="18" fill="#b74332"/>
+<text x="835" y="151">-77.198487</text></g>
+<g data-id="rev3/HGNN/mean/mdd_pct" data-value="-24.62625995416416">
+<text x="24" y="181">HGNN</text>
+<rect x="495.88320234716093" y="166" width="64.11679765283905" height="18" fill="#b74332"/>
+<text x="835" y="181">-24.62626</text></g>
+<g data-id="rev3/MLP/mean/mdd_pct" data-value="-31.939664231873383">
+<text x="24" y="211">MLP</text>
+<rect x="476.8420623973652" y="196" width="83.15793760263477" height="18" fill="#b74332"/>
+<text x="835" y="211">-31.939664</text></g>
+<g data-id="rev3/PPO/mean/mdd_pct" data-value="-17.522359157320512">
+<text x="24" y="241">PPO</text>
+<rect x="514.3788801636395" y="226" width="45.62111983636058" height="18" fill="#b74332"/>
+<text x="835" y="241">-17.522359</text></g>
+<g data-id="rev3/Reptile/mean/mdd_pct" data-value="-11.855530172961801">
+<text x="24" y="271">Reptile</text>
+<rect x="529.1330055565995" y="256" width="30.86699444340044" height="18" fill="#b74332"/>
+<text x="835" y="271">-11.85553</text></g>
+<g data-id="rev3/S0/mean/mdd_pct" data-value="-52.69686886472008">
+<text x="24" y="301">S0</text>
+<rect x="422.7987163204568" y="286" width="137.20128367954322" height="18" fill="#b74332"/>
+<text x="835" y="301">-52.696869</text></g>
+<g data-id="rev3/S1/mean/mdd_pct" data-value="-3.513162062782724">
+<text x="24" y="331">S1</text>
+<rect x="550.853150193317" y="316" width="9.146849806682953" height="18" fill="#b74332"/>
+<text x="835" y="331">-3.5131621</text></g>
+<g data-id="rev3/S2/mean/mdd_pct" data-value="-47.81434323796254">
+<text x="24" y="361">S2</text>
+<rect x="435.5108337198623" y="346" width="124.48916628013767" height="18" fill="#b74332"/>
+<text x="835" y="361">-47.814343</text></g>
+<g data-id="rev3/S3/mean/mdd_pct" data-value="-4.815351328973565">
+<text x="24" y="391">S3</text>
+<rect x="547.4627772401582" y="376" width="12.537222759841805" height="18" fill="#b74332"/>
+<text x="835" y="391">-4.8153513</text></g>
+<g data-id="rev3/S4/mean/mdd_pct" data-value="-3.9664063880696077">
+<text x="24" y="421">S4</text>
+<rect x="549.6730857115075" y="406" width="10.326914288492448" height="18" fill="#b74332"/>
+<text x="835" y="421">-3.9664064</text></g>
+<g data-id="rev3/Static/mean/mdd_pct" data-value="-0.12776256277372983">
+<text x="24" y="451">Static</text>
+<rect x="559.6673580803492" y="436" width="0.33264191965074297" height="18" fill="#b74332"/>
+<text x="835" y="451">-0.12776256</text></g>
+<g data-id="rev3/XGB_policy/mean/mdd_pct" data-value="-9.853205314477972">
+<text x="24" y="481">XGB_policy</text>
+<rect x="534.3462477633176" y="466" width="25.65375223668246" height="18" fill="#b74332"/>
+<text x="835" y="481">-9.8532053</text></g>
+<g data-id="rev3/XGBoost/mean/mdd_pct" data-value="-39.09141922062021">
+<text x="24" y="511">XGBoost</text>
+<rect x="458.2217916648367" y="496" width="101.77820833516331" height="18" fill="#b74332"/>
+<text x="835" y="511">-39.091419</text></g>
+<g data-id="rev3/no_news/mean/mdd_pct" data-value="-19.654732154058067">
+<text x="24" y="541">no_news</text>
+<rect x="508.8270453252729" y="526" width="51.17295467472714" height="18" fill="#b74332"/>
+<text x="835" y="541">-19.654732</text></g>
+<g data-id="rev3/random/mean/mdd_pct" data-value="-22.008512231275578">
+<text x="24" y="571">random</text>
+<rect x="502.6987562058071" y="556" width="57.30124379419288" height="18" fill="#b74332"/>
+<text x="835" y="571">-22.008512</text></g>
+<g data-id="rev3/reference_MOM168/mean/mdd_pct" data-value="-92.4989067167044">
+<text x="24" y="601">reference_MOM168</text>
+<rect x="319.1703451477244" y="586" width="240.8296548522756" height="18" fill="#b74332"/>
+<text x="835" y="601">-92.498907</text></g>
+<g data-id="rev3/reference_MOM24/mean/mdd_pct" data-value="-99.86193669170513">
+<text x="24" y="631">reference_MOM24</text>
+<rect x="300.0" y="616" width="260.0" height="18" fill="#b74332"/>
+<text x="835" y="631">-99.861937</text></g>
+<g data-id="rev3/reference_MOM72/mean/mdd_pct" data-value="-95.03659049556968">
+<text x="24" y="661">reference_MOM72</text>
+<rect x="312.5632453421007" y="646" width="247.43675465789934" height="18" fill="#b74332"/>
+<text x="835" y="661">-95.03659</text></g>
+<g data-id="rev3/reference_MOM720/mean/mdd_pct" data-value="-63.74281414612687">
+<text x="24" y="691">reference_MOM720</text>
+<rect x="394.03955273611666" y="676" width="165.96044726388334" height="18" fill="#b74332"/>
+<text x="835" y="691">-63.742814</text></g>
+<g data-id="rev3/reference_SMA168/mean/mdd_pct" data-value="-85.74056486968965">
+<text x="24" y="721">reference_SMA168</text>
+<rect x="336.766327545388" y="706" width="223.23367245461205" height="18" fill="#b74332"/>
+<text x="835" y="721">-85.740565</text></g>
+<g data-id="rev3/reference_SMA24/mean/mdd_pct" data-value="-96.68128925577727">
+<text x="24" y="751">reference_SMA24</text>
+<rect x="308.28111651683935" y="736" width="251.71888348316068" height="18" fill="#b74332"/>
+<text x="835" y="751">-96.681289</text></g>
+<g data-id="rev3/reference_SMA72/mean/mdd_pct" data-value="-86.63468151775007">
+<text x="24" y="781">reference_SMA72</text>
+<rect x="334.4384102608134" y="766" width="225.56158973918662" height="18" fill="#b74332"/>
+<text x="835" y="781">-86.634682</text></g>
+<g data-id="rev3/reference_SMA720/mean/mdd_pct" data-value="-55.003851914011705">
+<text x="24" y="811">reference_SMA720</text>
+<rect x="416.79226769060915" y="796" width="143.20773230939085" height="18" fill="#b74332"/>
+<text x="835" y="811">-55.003852</text></g>
+<g data-id="rev3/sensitivity_0.0/mean/mdd_pct" data-value="-3.513162062782724">
+<text x="24" y="841">sensitivity_0.0</text>
+<rect x="550.853150193317" y="826" width="9.146849806682953" height="18" fill="#b74332"/>
+<text x="835" y="841">-3.5131621</text></g>
+<g data-id="rev3/sensitivity_0.1/mean/mdd_pct" data-value="-4.66858892628667">
+<text x="24" y="871">sensitivity_0.1</text>
+<rect x="547.8448870405759" y="856" width="12.155112959424102" height="18" fill="#b74332"/>
+<text x="835" y="871">-4.6685889</text></g>
+<g data-id="rev3/sensitivity_0.2/mean/mdd_pct" data-value="-4.815351328973565">
+<text x="24" y="901">sensitivity_0.2</text>
+<rect x="547.4627772401582" y="886" width="12.537222759841805" height="18" fill="#b74332"/>
+<text x="835" y="901">-4.8153513</text></g>
+<g data-id="rev3/sensitivity_0.3/mean/mdd_pct" data-value="-3.545632865143197">
+<text x="24" y="931">sensitivity_0.3</text>
+<rect x="550.7686093873463" y="916" width="9.231390612653763" height="18" fill="#b74332"/>
+<text x="835" y="931">-3.5456329</text></g>
+<g data-id="rev3/sensitivity_0.4/mean/mdd_pct" data-value="-3.4085588353992544">
+<text x="24" y="961">sensitivity_0.4</text>
+<rect x="551.1254945922011" y="946" width="8.874505407798877" height="18" fill="#b74332"/>
+<text x="835" y="961">-3.4085588</text></g>
+<g data-id="rev3/sensitivity_0.5/mean/mdd_pct" data-value="-4.061626669268556">
+<text x="24" y="991">sensitivity_0.5</text>
+<rect x="549.4251707007246" y="976" width="10.57482929927536" height="18" fill="#b74332"/>
+<text x="835" y="991">-4.0616267</text></g>
+<g data-id="rev3/uniform/mean/mdd_pct" data-value="-21.48477628797342">
+<text x="24" y="1021">uniform</text>
+<rect x="504.06235228425044" y="1006" width="55.93764771574959" height="18" fill="#b74332"/>
+<text x="835" y="1021">-21.484776</text></g>
+</svg>

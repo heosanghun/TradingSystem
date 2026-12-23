@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="195">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="30" font-size="20">p99_ms</text>
+<g data-id="rev3/student_cpu/mean/p99_ms" data-value="0.35440296283923095">
+<text x="24" y="61">student_cpu</text>
+<rect x="560" y="46" width="60.42609017718134" height="18" fill="#187565"/>
+<text x="835" y="61">0.35440296</text></g>
+<g data-id="rev3/student_cuda/mean/p99_ms" data-value="0.7770069793332369">
+<text x="24" y="91">student_cuda</text>
+<rect x="560" y="76" width="132.480534094147" height="18" fill="#187565"/>
+<text x="835" y="91">0.77700698</text></g>
+<g data-id="rev3/teacher_cpu/mean/p99_ms" data-value="0.35100099514238536">
+<text x="24" y="121">teacher_cpu</text>
+<rect x="560" y="106" width="59.8460509890702" height="18" fill="#187565"/>
+<text x="835" y="121">0.351001</text></g>
+<g data-id="rev3/teacher_cuda/mean/p99_ms" data-value="1.5249169699382041">
+<text x="24" y="151">teacher_cuda</text>
+<rect x="560" y="136" width="260.0" height="18" fill="#187565"/>
+<text x="835" y="151">1.524917</text></g>
+</svg>

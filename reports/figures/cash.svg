@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1065">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="30" font-size="20">cash</text>
+<g data-id="rev3/1A/mean/cash" data-value="0.4414030819140308">
+<text x="24" y="61">1A</text>
+<rect x="560" y="46" width="114.77061894864907" height="18" fill="#187565"/>
+<text x="835" y="61">0.44140308</text></g>
+<g data-id="rev3/1B/mean/cash" data-value="0.43952757502027573">
+<text x="24" y="91">1B</text>
+<rect x="560" y="76" width="114.28296243726872" height="18" fill="#187565"/>
+<text x="835" y="91">0.43952758</text></g>
+<g data-id="rev3/1C/mean/cash" data-value="0.7054947283049473">
+<text x="24" y="121">1C</text>
+<rect x="560" y="106" width="183.43792771328637" height="18" fill="#187565"/>
+<text x="835" y="121">0.70549473</text></g>
+<g data-id="rev3/BH/mean/cash" data-value="5.0689375506893756e-05">
+<text x="24" y="151">BH</text>
+<rect x="560" y="136" width="0.013179905712982207" height="18" fill="#187565"/>
+<text x="835" y="151">5.0689376e-05</text></g>
+<g data-id="rev3/HGNN/mean/cash" data-value="0.7654433630711003">
+<text x="24" y="181">HGNN</text>
+<rect x="560" y="166" width="199.02536286983997" height="18" fill="#187565"/>
+<text x="835" y="181">0.76544336</text></g>
+<g data-id="rev3/MLP/mean/cash" data-value="0.8278419843200865">
+<text x="24" y="211">MLP</text>
+<rect x="560" y="196" width="215.24982680252108" height="18" fill="#187565"/>
+<text x="835" y="211">0.82784198</text></g>
+<g data-id="rev3/PPO/mean/cash" data-value="0.9075087861584213">
+<text x="24" y="241">PPO</text>
+<rect x="560" y="226" width="235.96424528142484" height="18" fill="#187565"/>
+<text x="835" y="241">0.90750879</text></g>
+<g data-id="rev3/Reptile/mean/cash" data-value="0.9348979453906461">
+<text x="24" y="271">Reptile</text>
+<rect x="560" y="256" width="243.0857876683395" height="18" fill="#187565"/>
+<text x="835" y="271">0.93489795</text></g>
+<g data-id="rev3/S0/mean/cash" data-value="0.38192754798594214">
+<text x="24" y="301">S0</text>
+<rect x="560" y="286" width="99.3061962454166" height="18" fill="#187565"/>
+<text x="835" y="301">0.38192755</text></g>
+<g data-id="rev3/S1/mean/cash" data-value="0.9948127872397946">
+<text x="24" y="331">S1</text>
+<rect x="560" y="316" width="258.6644362210845" height="18" fill="#187565"/>
+<text x="835" y="331">0.99481279</text></g>
+<g data-id="rev3/S2/mean/cash" data-value="0.23960867802108676">
+<text x="24" y="361">S2</text>
+<rect x="560" y="346" width="62.30141430526689" height="18" fill="#187565"/>
+<text x="835" y="361">0.23960868</text></g>
+<g data-id="rev3/S3/mean/cash" data-value="0.993934171397675">
+<text x="24" y="391">S3</text>
+<rect x="560" y="376" width="258.4359845220594" height="18" fill="#187565"/>
+<text x="835" y="391">0.99393417</text></g>
+<g data-id="rev3/S4/mean/cash" data-value="0.9935455528521221">
+<text x="24" y="421">S4</text>
+<rect x="560" y="406" width="258.3349385782599" height="18" fill="#187565"/>
+<text x="835" y="421">0.99354555</text></g>
+<g data-id="rev3/Static/mean/cash" data-value="0.9999493106244931">
+<text x="24" y="451">Static</text>
+<rect x="560" y="436" width="260.0" height="18" fill="#187565"/>
+<text x="835" y="451">0.99994931</text></g>
+<g data-id="rev3/XGB_policy/mean/cash" data-value="0.9662746688294134">
+<text x="24" y="481">XGB_policy</text>
+<rect x="560" y="466" width="251.2441493046755" height="18" fill="#187565"/>
+<text x="835" y="481">0.96627467</text></g>
+<g data-id="rev3/XGBoost/mean/cash" data-value="0.5413963233306299">
+<text x="24" y="511">XGBoost</text>
+<rect x="560" y="496" width="140.77017961845866" height="18" fill="#187565"/>
+<text x="835" y="511">0.54139632</text></g>
+<g data-id="rev3/no_news/mean/cash" data-value="0.7515206812652068">
+<text x="24" y="541">no_news</text>
+<rect x="560" y="526" width="195.40528210067419" height="18" fill="#187565"/>
+<text x="835" y="541">0.75152068</text></g>
+<g data-id="rev3/random/mean/cash" data-value="0.7782846715328468">
+<text x="24" y="571">random</text>
+<rect x="560" y="556" width="202.36427231712884" height="18" fill="#187565"/>
+<text x="835" y="571">0.77828467</text></g>
+<g data-id="rev3/reference_MOM168/mean/cash" data-value="5.0689375506893756e-05">
+<text x="24" y="601">reference_MOM168</text>
+<rect x="560" y="586" width="0.013179905712982207" height="18" fill="#187565"/>
+<text x="835" y="601">5.0689376e-05</text></g>
+<g data-id="rev3/reference_MOM24/mean/cash" data-value="5.0689375506893756e-05">
+<text x="24" y="631">reference_MOM24</text>
+<rect x="560" y="616" width="0.013179905712982207" height="18" fill="#187565"/>
+<text x="835" y="631">5.0689376e-05</text></g>
+<g data-id="rev3/reference_MOM72/mean/cash" data-value="5.0689375506893756e-05">
+<text x="24" y="661">reference_MOM72</text>
+<rect x="560" y="646" width="0.013179905712982207" height="18" fill="#187565"/>
+<text x="835" y="661">5.0689376e-05</text></g>
+<g data-id="rev3/reference_MOM720/mean/cash" data-value="5.0689375506893756e-05">
+<text x="24" y="691">reference_MOM720</text>
+<rect x="560" y="676" width="0.013179905712982207" height="18" fill="#187565"/>
+<text x="835" y="691">5.0689376e-05</text></g>
+<g data-id="rev3/reference_SMA168/mean/cash" data-value="0.5175385239253852">
+<text x="24" y="721">reference_SMA168</text>
+<rect x="560" y="706" width="134.56683732954832" height="18" fill="#187565"/>
+<text x="835" y="721">0.51753852</text></g>
+<g data-id="rev3/reference_SMA24/mean/cash" data-value="0.5012672343876723">
+<text x="24" y="751">reference_SMA24</text>
+<rect x="560" y="736" width="130.33608759568102" height="18" fill="#187565"/>
+<text x="835" y="751">0.50126723</text></g>
+<g data-id="rev3/reference_SMA72/mean/cash" data-value="0.5038523925385239">
+<text x="24" y="781">reference_SMA72</text>
+<rect x="560" y="766" width="131.00826278704312" height="18" fill="#187565"/>
+<text x="835" y="781">0.50385239</text></g>
+<g data-id="rev3/reference_SMA720/mean/cash" data-value="0.5261050283860503">
+<text x="24" y="811">reference_SMA720</text>
+<rect x="560" y="796" width="136.79424139504235" height="18" fill="#187565"/>
+<text x="835" y="811">0.52610503</text></g>
+<g data-id="rev3/sensitivity_0.0/mean/cash" data-value="0.9948127872397946">
+<text x="24" y="841">sensitivity_0.0</text>
+<rect x="560" y="826" width="258.6644362210845" height="18" fill="#187565"/>
+<text x="835" y="841">0.99481279</text></g>
+<g data-id="rev3/sensitivity_0.1/mean/cash" data-value="0.9869897269532307">
+<text x="24" y="871">sensitivity_0.1</text>
+<rect x="560" y="856" width="256.6303374393809" height="18" fill="#187565"/>
+<text x="835" y="871">0.98698973</text></g>
+<g data-id="rev3/sensitivity_0.2/mean/cash" data-value="0.993934171397675">
+<text x="24" y="901">sensitivity_0.2</text>
+<rect x="560" y="886" width="258.4359845220594" height="18" fill="#187565"/>
+<text x="835" y="901">0.99393417</text></g>
+<g data-id="rev3/sensitivity_0.3/mean/cash" data-value="0.9955055420383886">
+<text x="24" y="931">sensitivity_0.3</text>
+<rect x="560" y="916" width="258.84456159916186" height="18" fill="#187565"/>
+<text x="835" y="931">0.99550554</text></g>
+<g data-id="rev3/sensitivity_0.4/mean/cash" data-value="0.9963503649635036">
+<text x="24" y="961">sensitivity_0.4</text>
+<rect x="560" y="946" width="259.06422669437825" height="18" fill="#187565"/>
+<text x="835" y="961">0.99635036</text></g>
+<g data-id="rev3/sensitivity_0.5/mean/cash" data-value="0.9954210597458774">
+<text x="24" y="991">sensitivity_0.5</text>
+<rect x="560" y="976" width="258.8225950896403" height="18" fill="#187565"/>
+<text x="835" y="991">0.99542106</text></g>
+<g data-id="rev3/uniform/mean/cash" data-value="0.7745843471208436">
+<text x="24" y="1021">uniform</text>
+<rect x="560" y="1006" width="201.40213920008114" height="18" fill="#187565"/>
+<text x="835" y="1021">0.77458435</text></g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="255">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="30" font-size="20">brier</text>
+<g data-id="rev3/HGNN/mean/brier" data-value="0.2039804654540839">
+<text x="24" y="61">HGNN</text>
+<rect x="560" y="46" width="260.0" height="18" fill="#187565"/>
+<text x="835" y="61">0.20398047</text></g>
+<g data-id="rev3/MLP/mean/brier" data-value="0.15890046623018053">
+<text x="24" y="91">MLP</text>
+<rect x="560" y="76" width="202.53959675931208" height="18" fill="#187565"/>
+<text x="835" y="91">0.15890047</text></g>
+<g data-id="rev3/XGBoost/mean/brier" data-value="0.07752892844103">
+<text x="24" y="121">XGBoost</text>
+<rect x="560" y="106" width="98.82084223013634" height="18" fill="#187565"/>
+<text x="835" y="121">0.077528928</text></g>
+<g data-id="rev3/no_news/mean/brier" data-value="0.19541073424948588">
+<text x="24" y="151">no_news</text>
+<rect x="560" y="136" width="249.07674757857123" height="18" fill="#187565"/>
+<text x="835" y="151">0.19541073</text></g>
+<g data-id="rev3/random/mean/brier" data-value="0.19502185533444086">
+<text x="24" y="181">random</text>
+<rect x="560" y="166" width="248.58107012393546" height="18" fill="#187565"/>
+<text x="835" y="181">0.19502186</text></g>
+<g data-id="rev3/uniform/mean/brier" data-value="0.19904065684035974">
+<text x="24" y="211">uniform</text>
+<rect x="560" y="196" width="253.70356256071298" height="18" fill="#187565"/>
+<text x="835" y="211">0.19904066</text></g>
+</svg>

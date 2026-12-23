@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1065">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="30" font-size="20">sharpe</text>
+<g data-id="rev3/1A/mean/sharpe" data-value="0.10863088744535843">
+<text x="24" y="61">1A</text>
+<rect x="560" y="46" width="5.75157964978512" height="18" fill="#187565"/>
+<text x="835" y="61">0.10863089</text></g>
+<g data-id="rev3/1B/mean/sharpe" data-value="-0.05339133009893994">
+<text x="24" y="91">1B</text>
+<rect x="557.1731383688964" y="76" width="2.826861631103648" height="18" fill="#b74332"/>
+<text x="835" y="91">-0.05339133</text></g>
+<g data-id="rev3/1C/mean/sharpe" data-value="-0.9525177205403441">
+<text x="24" y="121">1C</text>
+<rect x="509.56792063145724" y="106" width="50.43207936854278" height="18" fill="#b74332"/>
+<text x="835" y="121">-0.95251772</text></g>
+<g data-id="rev3/BH/mean/sharpe" data-value="0.2475532239760247">
+<text x="24" y="151">BH</text>
+<rect x="560" y="136" width="13.106972784102378" height="18" fill="#187565"/>
+<text x="835" y="151">0.24755322</text></g>
+<g data-id="rev3/HGNN/mean/sharpe" data-value="-0.2434957903268032">
+<text x="24" y="181">HGNN</text>
+<rect x="547.1078524222088" y="166" width="12.892147577791198" height="18" fill="#b74332"/>
+<text x="835" y="181">-0.24349579</text></g>
+<g data-id="rev3/MLP/mean/sharpe" data-value="-1.1967351538182889">
+<text x="24" y="211">MLP</text>
+<rect x="496.6375648882924" y="196" width="63.36243511170761" height="18" fill="#b74332"/>
+<text x="835" y="211">-1.1967352</text></g>
+<g data-id="rev3/PPO/mean/sharpe" data-value="-0.556539719535215">
+<text x="24" y="241">PPO</text>
+<rect x="530.5334035240579" y="226" width="29.466596475942094" height="18" fill="#b74332"/>
+<text x="835" y="241">-0.55653972</text></g>
+<g data-id="rev3/Reptile/mean/sharpe" data-value="0.058014828801347874">
+<text x="24" y="271">Reptile</text>
+<rect x="560" y="256" width="3.071657762967649" height="18" fill="#187565"/>
+<text x="835" y="271">0.058014829</text></g>
+<g data-id="rev3/S0/mean/sharpe" data-value="-0.7294279624128676">
+<text x="24" y="301">S0</text>
+<rect x="521.3796487973243" y="286" width="38.62035120267568" height="18" fill="#b74332"/>
+<text x="835" y="301">-0.72942796</text></g>
+<g data-id="rev3/S1/mean/sharpe" data-value="-0.7086936280302251">
+<text x="24" y="331">S1</text>
+<rect x="522.4774505228881" y="316" width="37.52254947711184" height="18" fill="#b74332"/>
+<text x="835" y="331">-0.70869363</text></g>
+<g data-id="rev3/S2/mean/sharpe" data-value="-0.1991587930764139">
+<text x="24" y="361">S2</text>
+<rect x="549.4553226225805" y="346" width="10.544677377419434" height="18" fill="#b74332"/>
+<text x="835" y="361">-0.19915879</text></g>
+<g data-id="rev3/S3/mean/sharpe" data-value="-0.803029948949483">
+<text x="24" y="391">S3</text>
+<rect x="517.4827121349898" y="376" width="42.51728786501024" height="18" fill="#b74332"/>
+<text x="835" y="391">-0.80302995</text></g>
+<g data-id="rev3/S4/mean/sharpe" data-value="-0.5564687991899168">
+<text x="24" y="421">S4</text>
+<rect x="530.5371584783289" y="406" width="29.462841521671116" height="18" fill="#b74332"/>
+<text x="835" y="421">-0.5564688</text></g>
+<g data-id="rev3/Static/mean/sharpe" data-value="-0.3661532091500846">
+<text x="24" y="451">Static</text>
+<rect x="540.613622920917" y="436" width="19.386377079082997" height="18" fill="#b74332"/>
+<text x="835" y="451">-0.36615321</text></g>
+<g data-id="rev3/XGB_policy/mean/sharpe" data-value="-0.24690168826690387">
+<text x="24" y="481">XGB_policy</text>
+<rect x="546.9275234776314" y="466" width="13.0724765223686" height="18" fill="#b74332"/>
+<text x="835" y="481">-0.24690169</text></g>
+<g data-id="rev3/XGBoost/mean/sharpe" data-value="-0.451322436049893">
+<text x="24" y="511">XGBoost</text>
+<rect x="536.1042462257182" y="496" width="23.895753774281857" height="18" fill="#b74332"/>
+<text x="835" y="511">-0.45132244</text></g>
+<g data-id="rev3/no_news/mean/sharpe" data-value="0.2531813224624291">
+<text x="24" y="541">no_news</text>
+<rect x="560" y="526" width="13.404958536429701" height="18" fill="#187565"/>
+<text x="835" y="541">0.25318132</text></g>
+<g data-id="rev3/random/mean/sharpe" data-value="-0.33428410027440875">
+<text x="24" y="571">random</text>
+<rect x="542.3009673068158" y="556" width="17.699032693184257" height="18" fill="#b74332"/>
+<text x="835" y="571">-0.3342841</text></g>
+<g data-id="rev3/reference_MOM168/mean/sharpe" data-value="-1.415970579383646">
+<text x="24" y="601">reference_MOM168</text>
+<rect x="485.02990852234444" y="586" width="74.97009147765554" height="18" fill="#b74332"/>
+<text x="835" y="601">-1.4159706</text></g>
+<g data-id="rev3/reference_MOM24/mean/sharpe" data-value="-4.910656281504924">
+<text x="24" y="631">reference_MOM24</text>
+<rect x="300.0" y="616" width="260.0" height="18" fill="#b74332"/>
+<text x="835" y="631">-4.9106563</text></g>
+<g data-id="rev3/reference_MOM72/mean/sharpe" data-value="-1.9260026351429942">
+<text x="24" y="661">reference_MOM72</text>
+<rect x="458.02571053013816" y="646" width="101.97428946986184" height="18" fill="#b74332"/>
+<text x="835" y="661">-1.9260026</text></g>
+<g data-id="rev3/reference_MOM720/mean/sharpe" data-value="0.3586813249451642">
+<text x="24" y="691">reference_MOM720</text>
+<rect x="560" y="676" width="18.99077010072532" height="18" fill="#187565"/>
+<text x="835" y="691">0.35868132</text></g>
+<g data-id="rev3/reference_SMA168/mean/sharpe" data-value="-1.4975974710210613">
+<text x="24" y="721">reference_SMA168</text>
+<rect x="480.70808459309484" y="706" width="79.29191540690518" height="18" fill="#b74332"/>
+<text x="835" y="721">-1.4975975</text></g>
+<g data-id="rev3/reference_SMA24/mean/sharpe" data-value="-3.506035682833637">
+<text x="24" y="751">reference_SMA24</text>
+<rect x="374.3691544916303" y="736" width="185.6308455083697" height="18" fill="#b74332"/>
+<text x="835" y="751">-3.5060357</text></g>
+<g data-id="rev3/reference_SMA72/mean/sharpe" data-value="-1.7424043010672083">
+<text x="24" y="781">reference_SMA72</text>
+<rect x="467.746522601529" y="766" width="92.253477398471" height="18" fill="#b74332"/>
+<text x="835" y="781">-1.7424043</text></g>
+<g data-id="rev3/reference_SMA720/mean/sharpe" data-value="0.37014300007544765">
+<text x="24" y="811">reference_SMA720</text>
+<rect x="560" y="796" width="19.597620868329937" height="18" fill="#187565"/>
+<text x="835" y="811">0.370143</text></g>
+<g data-id="rev3/sensitivity_0.0/mean/sharpe" data-value="-0.7086936280302251">
+<text x="24" y="841">sensitivity_0.0</text>
+<rect x="522.4774505228881" y="826" width="37.52254947711184" height="18" fill="#b74332"/>
+<text x="835" y="841">-0.70869363</text></g>
+<g data-id="rev3/sensitivity_0.1/mean/sharpe" data-value="0.052143812214740536">
+<text x="24" y="871">sensitivity_0.1</text>
+<rect x="560" y="856" width="2.760810449490008" height="18" fill="#187565"/>
+<text x="835" y="871">0.052143812</text></g>
+<g data-id="rev3/sensitivity_0.2/mean/sharpe" data-value="-0.803029948949483">
+<text x="24" y="901">sensitivity_0.2</text>
+<rect x="517.4827121349898" y="886" width="42.51728786501024" height="18" fill="#b74332"/>
+<text x="835" y="901">-0.80302995</text></g>
+<g data-id="rev3/sensitivity_0.3/mean/sharpe" data-value="-0.7289169536590769">
+<text x="24" y="931">sensitivity_0.3</text>
+<rect x="521.4067047076486" y="916" width="38.59329529235144" height="18" fill="#b74332"/>
+<text x="835" y="931">-0.72891695</text></g>
+<g data-id="rev3/sensitivity_0.4/mean/sharpe" data-value="-0.15865598498519953">
+<text x="24" y="961">sensitivity_0.4</text>
+<rect x="551.5997875372556" y="946" width="8.40021246274443" height="18" fill="#b74332"/>
+<text x="835" y="961">-0.15865598</text></g>
+<g data-id="rev3/sensitivity_0.5/mean/sharpe" data-value="-0.27973217523050636">
+<text x="24" y="991">sensitivity_0.5</text>
+<rect x="545.1892778906442" y="976" width="14.810722109355746" height="18" fill="#b74332"/>
+<text x="835" y="991">-0.27973218</text></g>
+<g data-id="rev3/uniform/mean/sharpe" data-value="-0.19707728745725803">
+<text x="24" y="1021">uniform</text>
+<rect x="549.5655301854716" y="1006" width="10.434469814528335" height="18" fill="#b74332"/>
+<text x="835" y="1021">-0.19707729</text></g>
+</svg>

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1065">
+<rect width="100%" height="100%" fill="white"/>
+<text x="24" y="30" font-size="20">turnover</text>
+<g data-id="rev3/1A/mean/turnover" data-value="0.014928021086780211">
+<text x="24" y="61">1A</text>
+<rect x="560" y="46" width="18.140251125325754" height="18" fill="#187565"/>
+<text x="835" y="61">0.014928021</text></g>
+<g data-id="rev3/1B/mean/turnover" data-value="0.005879967558799676">
+<text x="24" y="91">1B</text>
+<rect x="560" y="76" width="7.145226249703861" height="18" fill="#187565"/>
+<text x="835" y="91">0.0058799676</text></g>
+<g data-id="rev3/1C/mean/turnover" data-value="0.004587388483373885">
+<text x="24" y="121">1C</text>
+<rect x="560" y="106" width="5.574508410329305" height="18" fill="#187565"/>
+<text x="835" y="121">0.0045873885</text></g>
+<g data-id="rev3/BH/mean/turnover" data-value="5.0689375506893756e-05">
+<text x="24" y="151">BH</text>
+<rect x="560" y="136" width="0.06159677801468846" height="18" fill="#187565"/>
+<text x="835" y="151">5.0689376e-05</text></g>
+<g data-id="rev3/HGNN/mean/turnover" data-value="0.00608272506082725">
+<text x="24" y="181">HGNN</text>
+<rect x="560" y="166" width="7.391613361762614" height="18" fill="#187565"/>
+<text x="835" y="181">0.0060827251</text></g>
+<g data-id="rev3/MLP/mean/turnover" data-value="0.008313057583130576">
+<text x="24" y="211">MLP</text>
+<rect x="560" y="196" width="10.101871594408907" height="18" fill="#187565"/>
+<text x="835" y="211">0.0083130576</text></g>
+<g data-id="rev3/PPO/mean/turnover" data-value="0.002509124087591241">
+<text x="24" y="241">PPO</text>
+<rect x="560" y="226" width="3.0490405117270787" height="18" fill="#187565"/>
+<text x="835" y="241">0.0025091241</text></g>
+<g data-id="rev3/Reptile/mean/turnover" data-value="0.0015037848067045148">
+<text x="24" y="271">Reptile</text>
+<rect x="560" y="256" width="1.8273710811024244" height="18" fill="#187565"/>
+<text x="835" y="271">0.0015037848</text></g>
+<g data-id="rev3/S0/mean/turnover" data-value="0.0059475533928088666">
+<text x="24" y="301">S0</text>
+<rect x="560" y="286" width="7.2273552870567785" height="18" fill="#187565"/>
+<text x="835" y="301">0.0059475534</text></g>
+<g data-id="rev3/S1/mean/turnover" data-value="0.0005406866720735333">
+<text x="24" y="331">S1</text>
+<rect x="560" y="316" width="0.6570322988233435" height="18" fill="#187565"/>
+<text x="835" y="331">0.00054068667</text></g>
+<g data-id="rev3/S2/mean/turnover" data-value="0.0011996485536631522">
+<text x="24" y="361">S2</text>
+<rect x="560" y="346" width="1.4577904130142936" height="18" fill="#187565"/>
+<text x="835" y="361">0.0011996486</text></g>
+<g data-id="rev3/S3/mean/turnover" data-value="0.0007434441741011084">
+<text x="24" y="391">S3</text>
+<rect x="560" y="376" width="0.9034194108820974" height="18" fill="#187565"/>
+<text x="835" y="391">0.00074344417</text></g>
+<g data-id="rev3/S4/mean/turnover" data-value="0.0005913760475804271">
+<text x="24" y="421">S4</text>
+<rect x="560" y="406" width="0.718629076838032" height="18" fill="#187565"/>
+<text x="835" y="421">0.00059137605</text></g>
+<g data-id="rev3/Static/mean/turnover" data-value="5.0689375506893756e-05">
+<text x="24" y="451">Static</text>
+<rect x="560" y="436" width="0.06159677801468846" height="18" fill="#187565"/>
+<text x="835" y="451">5.0689376e-05</text></g>
+<g data-id="rev3/XGB_policy/mean/turnover" data-value="0.0036496350364963507">
+<text x="24" y="481">XGB_policy</text>
+<rect x="560" y="466" width="4.434968017057569" height="18" fill="#187565"/>
+<text x="835" y="481">0.003649635</text></g>
+<g data-id="rev3/XGBoost/mean/turnover" data-value="0.022117464179507978">
+<text x="24" y="511">XGBoost</text>
+<rect x="560" y="496" width="26.8767274737424" height="18" fill="#187565"/>
+<text x="835" y="511">0.022117464</text></g>
+<g data-id="rev3/no_news/mean/turnover" data-value="0.008803054879697216">
+<text x="24" y="541">no_news</text>
+<rect x="560" y="526" width="10.697307115217562" height="18" fill="#187565"/>
+<text x="835" y="541">0.0088030549</text></g>
+<g data-id="rev3/random/mean/turnover" data-value="0.0055758313057583135">
+<text x="24" y="571">random</text>
+<rect x="560" y="556" width="6.7756455816157315" height="18" fill="#187565"/>
+<text x="835" y="571">0.0055758313</text></g>
+<g data-id="rev3/reference_MOM168/mean/turnover" data-value="0.0681772100567721">
+<text x="24" y="601">reference_MOM168</text>
+<rect x="560" y="586" width="82.84766642975599" height="18" fill="#187565"/>
+<text x="835" y="601">0.06817721</text></g>
+<g data-id="rev3/reference_MOM24/mean/turnover" data-value="0.21395985401459855">
+<text x="24" y="631">reference_MOM24</text>
+<rect x="560" y="616" width="260.0" height="18" fill="#187565"/>
+<text x="835" y="631">0.21395985</text></g>
+<g data-id="rev3/reference_MOM72/mean/turnover" data-value="0.114507299270073">
+<text x="24" y="661">reference_MOM72</text>
+<rect x="560" y="646" width="139.14712153518124" height="18" fill="#187565"/>
+<text x="835" y="661">0.1145073</text></g>
+<g data-id="rev3/reference_MOM720/mean/turnover" data-value="0.021644363341443634">
+<text x="24" y="691">reference_MOM720</text>
+<rect x="560" y="676" width="26.301824212271974" height="18" fill="#187565"/>
+<text x="835" y="691">0.021644363</text></g>
+<g data-id="rev3/reference_SMA168/mean/turnover" data-value="0.03862530413625304">
+<text x="24" y="721">reference_SMA168</text>
+<rect x="560" y="706" width="46.93674484719261" height="18" fill="#187565"/>
+<text x="835" y="721">0.038625304</text></g>
+<g data-id="rev3/reference_SMA24/mean/turnover" data-value="0.11557177615571776">
+<text x="24" y="751">reference_SMA24</text>
+<rect x="560" y="736" width="140.44065387348968" height="18" fill="#187565"/>
+<text x="835" y="751">0.11557178</text></g>
+<g data-id="rev3/reference_SMA72/mean/turnover" data-value="0.062246553122465534">
+<text x="24" y="781">reference_SMA72</text>
+<rect x="560" y="766" width="75.64084340203743" height="18" fill="#187565"/>
+<text x="835" y="781">0.062246553</text></g>
+<g data-id="rev3/reference_SMA720/mean/turnover" data-value="0.012266828872668289">
+<text x="24" y="811">reference_SMA720</text>
+<rect x="560" y="796" width="14.906420279554608" height="18" fill="#187565"/>
+<text x="835" y="811">0.012266829</text></g>
+<g data-id="rev3/sensitivity_0.0/mean/turnover" data-value="0.0005406866720735333">
+<text x="24" y="841">sensitivity_0.0</text>
+<rect x="560" y="826" width="0.6570322988233435" height="18" fill="#187565"/>
+<text x="835" y="841">0.00054068667</text></g>
+<g data-id="rev3/sensitivity_0.1/mean/turnover" data-value="0.001605163557718302">
+<text x="24" y="871">sensitivity_0.1</text>
+<rect x="560" y="856" width="1.9505646371318008" height="18" fill="#187565"/>
+<text x="835" y="871">0.0016051636</text></g>
+<g data-id="rev3/sensitivity_0.2/mean/turnover" data-value="0.0007434441741011084">
+<text x="24" y="901">sensitivity_0.2</text>
+<rect x="560" y="886" width="0.9034194108820974" height="18" fill="#187565"/>
+<text x="835" y="901">0.00074344417</text></g>
+<g data-id="rev3/sensitivity_0.3/mean/turnover" data-value="0.0006589618815896189">
+<text x="24" y="931">sensitivity_0.3</text>
+<rect x="560" y="916" width="0.8007581141909501" height="18" fill="#187565"/>
+<text x="835" y="931">0.00065896188</text></g>
+<g data-id="rev3/sensitivity_0.4/mean/turnover" data-value="0.00045620437956204383">
+<text x="24" y="961">sensitivity_0.4</text>
+<rect x="560" y="946" width="0.5543710021321961" height="18" fill="#187565"/>
+<text x="835" y="961">0.00045620438</text></g>
+<g data-id="rev3/sensitivity_0.5/mean/turnover" data-value="0.0005575831305758313">
+<text x="24" y="991">sensitivity_0.5</text>
+<rect x="560" y="976" width="0.6775645581615731" height="18" fill="#187565"/>
+<text x="835" y="991">0.00055758313</text></g>
+<g data-id="rev3/uniform/mean/turnover" data-value="0.0057278994322789946">
+<text x="24" y="1021">uniform</text>
+<rect x="560" y="1006" width="6.960435915659796" height="18" fill="#187565"/>
+<text x="835" y="1021">0.0057278994</text></g>
+</svg>
