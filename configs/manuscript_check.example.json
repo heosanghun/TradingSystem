@@ -1,0 +1,14 @@
+{
+  "forbidden_numbers": [
+    {"value": "123.45", "note": "가상 예시"},
+    {"value": "67.8", "unit": "%", "note": "가상 예시, 백분율로 적힌 경우만"}
+  ],
+  "forbidden_terms": [
+    {"term": "옛모형A", "note": "가상 예시"},
+    {"term": "7×9 격자", "note": "가상 예시"},
+    {"regex": "약\\s*12개\\s*자산", "note": "가상 예시, 정규식"}
+  ],
+  "allow": [
+    {"rule": "옛모형A", "line_contains": "선행 연구", "reason": "선행 연구 소개에서는 이름을 언급함"}
+  ]
+}
